@@ -1,6 +1,8 @@
 import sqlite3
 from pathlib import Path
 
+from database.seed_data import BLOCKS_DATA, TOPICS_DATA, ACHIEVEMENTS_DATA, QUESTIONS_DATA
+
 DB_PATH = Path(__file__).parent / "astronomy.db"
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
@@ -17,7 +19,47 @@ def init_db(conn): # Создание таблиц
     conn.commit()
 
 
+def seed_db(conn):
+    count = conn.execute("SELECT COUNT(*) FROM blocks").fetchone()[0]
+    if count > 0:
+        return
+
+    with conn:
+        conn.executemany(
+            "INSERT INTO blocks (id, name, order_num, xp_reward, rarity) " 
+            "VALUES (:id, :name, :order_num, :xp_reward, :rarity)",
+            BLOCKS_DATA
+        )
+
+        conn.executemany(
+            "INSERT INTO topics (id, block_id, title, text_content, image_path, order_num) " 
+            "VALUES (:id, :block_id, :title, :text_content, :image_path, :order_num)",
+            TOPICS_DATA
+        )
+
+        conn.executemany(
+            "INSERT INTO achievements (code, title, description, icon_path) " 
+            "VALUES (:code, :title, :description, :icon_path)",
+            ACHIEVEMENTS_DATA
+        )
+
+        conn.executemany(
+            "INSERT INTO questions (topic_id, question_text, option_a, option_b, option_c, correct_option) " 
+            "VALUES (:topic_id, :question_text, :option_a, :option_b, :option_c, :correct_option)",
+            QUESTIONS_DATA
+
+        )
+
+
 if __name__ == "__main__":
     conn = get_connection()
     init_db(conn)
+    seed_db(conn)
+    print(conn.execute("SELECT COUNT(*) FROM blocks").fetchone()[0])
+    print(conn.execute("SELECT COUNT(*) FROM topics").fetchone()[0])
+    print(conn.execute("SELECT COUNT(*) FROM achievements").fetchone()[0])
+    print(conn.execute("SELECT COUNT(*) FROM questions").fetchone()[0])
+    seed_db(conn)
+    print(conn.execute("SELECT COUNT(*) FROM blocks").fetchone()[0])
     conn.close()
+
