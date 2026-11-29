@@ -1,3 +1,5 @@
+from database.db import get_connection, init_db
+from services.auth_service import register_user, login_user, AuthError
 import threading
 import webview
 from bottle import Bottle, static_file
@@ -9,14 +11,49 @@ def index():
     return static_file('index.html', root='./templates')
 
 class Api:
-    def login(self, username, password):
-        if username == "admin" and password == "admin":
-            return {"status": "success", "message": "Добро пожаловать!"}
-        return {"status": "error", "message": "Неверный логин или пароль"}
+  
+  def __init__(self):
+        self._user_id = None
+        self._login = None
 
-    def register(self, username, password):
-        print(f"[РЕГИСТРАЦИЯ] Считаны данные -> Логин: '{username}', Пароль: '{password}'")
-        return {"status": "success", "message": "Данные успешно считаны (заглушка)"}
+    def register(self, login, password):
+        conn = get_connection()
+        try:
+            self._user_id = register_user(conn, login, password)
+            self._login = login.strip()
+            return {"status": "success", "login": login}
+
+        except AuthError as e:
+            return {"status": "error", "message": str(e)}
+
+        finally:
+            conn.close()
+
+    def login(self, login, password):
+        conn = get_connection()
+        try:
+            self._user_id = login_user(conn, login, password)
+            self._login = login.strip()
+            return {"status": "success", "login": login}
+
+        except AuthError as e:
+            return {"status": "error", "message": str(e)}
+
+        finally:
+            conn.close()
+
+    def logout(self):
+        self._user_id = None
+        self._login = None
+
+        return {"status": "success"}
+
+    def get_current_user(self):
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+
+        else:
+            return {"status": "success", "login": self._login}
 
     def menu_action(self, section_name):
         print(f"[МЕНЮ] Нажата кнопка: {section_name}")
@@ -221,3 +258,9 @@ if __name__ == '__main__':
         background_color='#050510'
     )
     webview.start()
+
+
+
+
+
+
