@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Astronomy_app</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050510;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .container {
+            background: rgba(15, 20, 40, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            box-shadow: 0 0 30px rgba(0, 10, 40, 0.8);
+            text-align: center;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            color: #e0e8ff;
+        }
+
+        p.subtitle {
+            font-size: 13px;
+            color: #8a99c0;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            background: rgba(5, 10, 25, 0.85);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus {
+            border-color: #4d88ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+            margin-bottom: 12px;
+        }
+
+        button:hover {
+            box-shadow: 0 0 15px rgba(78, 67, 118, 0.7);
+            transform: translateY(-1px);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .menu-btn {
+            padding: 15px;
+            margin-bottom: 0;
+            background: rgba(30, 45, 85, 0.6);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            font-size: 15px;
+        }
+
+        .menu-btn:hover {
+            background: rgba(50, 75, 140, 0.8);
+            border-color: #7aa7ff;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #7aa7ff;
+            font-size: 13px;
+            font-weight: normal;
+            text-decoration: underline;
+            margin-top: 5px;
+            margin-bottom: 0;
+            padding: 5px;
+        }
+
+        .link-btn:hover {
+            box-shadow: none;
+            color: #a8c7ff;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-bottom: 15px;
+            min-height: 18px;
+        }
+
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .hidden { display: none !important; }
+
+        /* --- ЭКРАН 2D-МОДЕЛИ --- */
+        #model-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .model-top-bar {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        .top-left-group, .top-right-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .model-title {
+            background: rgba(15, 20, 40, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #e0e8ff;
+        }
+
+        .top-btn {
+            width: auto;
+            padding: 9px 16px;
+            margin: 0;
+            background: rgba(30, 45, 85, 0.85);
+            border: 1px solid rgba(100, 150, 255, 0.4);
+            font-size: 13px;
+        }
+
+        .top-btn.active {
+            background: linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%);
+            border-color: #9ec5ff;
+            box-shadow: 0 0 12px rgba(77, 136, 255, 0.6);
+        }
+
+        /* Подпись про нелинейный масштаб */
+        .scale-note {
+            position: absolute;
+            top: 64px;
+            left: 20px;
+            font-size: 11px;
+            color: #8a99c0;
+            background: rgba(10, 15, 30, 0.65);
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(100, 150, 255, 0.15);
+        }
+
+        /* Баннер подсказки в режиме сравнения */
+        .compare-banner {
+            position: absolute;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(35, 65, 130, 0.9);
+            border: 1px solid #7aa7ff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #ffffff;
+            pointer-events: auto;
+        }
+
+        /* --- ВСПЛЫВАЮЩАЯ СПРАВКА ОБ ОБЪЕКТЕ --- */
+        .info-card {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            width: 330px;
+            background: rgba(15, 22, 45, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(110, 165, 255, 0.35);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 8px 32px rgba(0, 5, 20, 0.85);
+            pointer-events: auto;
+            text-align: left;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(100, 150, 255, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 19px;
+            color: #ffffff;
+        }
+
+        .close-btn {
+            width: auto;
+            padding: 0 6px;
+            margin: 0;
+            background: none;
+            color: #8a99c0;
+            font-size: 20px;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .planet-illustration {
+            width: 100%;
+            height: 84px;
+            background: radial-gradient(circle at center, rgba(35, 50, 95, 0.6), rgba(5, 8, 20, 0.95));
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .planet-preview-circle {
+            border-radius: 50%;
+            box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 255, 255, 0.2);
+        }
+
+        .info-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #7aa7ff;
+            letter-spacing: 0.7px;
+            margin-bottom: 4px;
+            margin-top: 8px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            line-height: 1.4;
+            color: #d4e0fc;
+            margin-bottom: 8px;
+        }
+
+        .topic-box {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(100, 150, 255, 0.2);
+        }
+
+        .topic-label {
+            font-size: 12px;
+            color: #9eb2e0;
+            margin-bottom: 8px;
+        }
+
+        .locked-box {
+            background: rgba(255, 107, 107, 0.12);
+            border: 1px solid rgba(255, 107, 107, 0.35);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12px;
+            color: #ffb3b3;
+            line-height: 1.4;
+        }
+
+        /* --- ПАНЕЛЬ СРАВНЕНИЯ ДВУХ ОБЪЕКТОВ --- */
+        .compare-panel {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            width: 440px;
+            max-height: calc(100vh - 165px);
+            overflow-y: auto;
+            background: rgba(15, 22, 45, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(110, 165, 255, 0.4);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 8px 32px rgba(0, 5, 20, 0.9);
+            pointer-events: auto;
+            text-align: left;
+        }
+
+        .compare-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .compare-selectors select {
+            margin-bottom: 0;
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+
+        .size-visual-box {
+            background: rgba(5, 10, 25, 0.8);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .size-visual-title {
+            font-size: 11px;
+            color: #8a99c0;
+            margin-bottom: 8px;
+        }
+
+        .circles-stage {
+            height: 96px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .circle-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .circle-item span {
+            font-size: 11px;
+            color: #c5d3f5;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .compare-table th, .compare-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .compare-table th:first-child, .compare-table td:first-child {
+            text-align: left;
+            color: #8a99c0;
+        }
+
+        .ratios-box {
+            background: rgba(45, 75, 145, 0.28);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #e0ebff;
+        }
+
+        /* --- НИЖНИЙ ПОЛЗУНОК ВРЕМЕНИ --- */
+        .time-controls {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 960px;
+            background: rgba(15, 20, 40, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            border-radius: 14px;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            pointer-events: auto;
+        }
+
+        .slider-wrapper {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #8a99c0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .date-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-inputs input[type="date"] {
+            width: auto;
+            margin: 0;
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+
+        .ctrl-btn {
+            width: auto;
+            padding: 8px 14px;
+            margin: 0;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="space-canvas"></canvas>
+
+    <!-- 1. ОКНО АВТОРИЗАЦИИ -->
+    <div id="login-screen" class="container">
+        <h1>Astronomy_app</h1>
+        <p class="subtitle">Вход в систему</p>
+        <div id="login-msg" class="message"></div>
+        <input type="text" id="login-user" aria-label="Логин" placeholder="Логин (admin)" autocomplete="off">
+        <input type="password" id="login-pass" aria-label="Пароль" placeholder="Пароль (admin)">
+        <button onclick="handleLogin()">Войти</button>
+        <button class="link-btn" onclick="switchScreen('register-screen')">Нет аккаунта? Регистрация</button>
+    </div>
+
+    <!-- 2. ОКНО РЕГИСТРАЦИИ -->
+    <div id="register-screen" class="container hidden">
+        <h1>Регистрация</h1>
+        <p class="subtitle">Создание нового профиля</p>
+        <div id="reg-msg" class="message"></div>
+        <input type="text" id="reg-user" aria-label="Новый логин" placeholder="Придумайте логин" autocomplete="off">
+        <input type="password" id="reg-pass" aria-label="Новый пароль" placeholder="Пароль">
+        <button onclick="handleRegister()">Зарегистрироваться</button>
+        <button class="link-btn" onclick="switchScreen('login-screen')">Уже есть аккаунт? Войти</button>
+    </div>
+
+    <!-- 3. ГЛАВНОЕ МЕНЮ -->
+    <div id="menu-screen" class="container hidden">
+        <h1>Astronomy_app</h1>
+        <p class="subtitle">Главное меню</p>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="handleMenu('Дерево знаний')">Дерево знаний</button>
+            <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
+            <button class="menu-btn" onclick="handleMenu('Профиль')">Профиль</button>
+            <button class="menu-btn" onclick="handleMenu('Достижения')">Достижения</button>
+        </div>
+        <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+
+    <!-- 4. ОКНО 2D-МОДЕЛИ -->
+    <div id="model-screen" class="hidden">
+        <div class="model-top-bar">
+            <div class="top-left-group">
+                <div class="model-title">2D-модель Солнечной системы</div>
+                <button id="compare-mode-btn" class="top-btn" onclick="toggleCompareMode()">⚖ Сравнить</button>
+            </div>
+            <div class="top-right-group">
+                <button class="top-btn" onclick="closeSolarSystem()">← В меню</button>
+            </div>
+        </div>
+
+        <div class="scale-note">Орбиты показаны в нелинейном (логарифмическом) масштабе</div>
+
+        <div id="compare-banner" class="compare-banner hidden">
+            Выберите два объекта на схеме или в списке для сравнения
+        </div>
+
+        <!-- Карточка справки об объекте -->
+        <div id="object-info-card" class="info-card hidden">
+            <div class="card-header">
+                <h2 id="info-title">Земля</h2>
+                <button class="close-btn" onclick="closeInfoCard()">&times;</button>
+            </div>
+            <div class="planet-illustration">
+                <div id="info-preview" class="planet-preview-circle"></div>
+            </div>
+            <div class="info-section-title">Ключевые особенности</div>
+            <div id="info-features" class="info-text"></div>
+
+            <div class="info-section-title">Интересный факт</div>
+            <div id="info-fact" class="info-text"></div>
+
+            <div class="topic-box">
+                <div class="topic-label">Связанная тема: <strong id="info-topic-name"></strong></div>
+                <div id="topic-unlocked-area">
+                    <button class="ctrl-btn" style="width: 100%;" onclick="goToTopic()">Перейти к изучению темы и тесту →</button>
+                </div>
+                <div id="topic-locked-area" class="locked-box hidden">
+                    🔒 Тема заблокирована в дереве знаний.<br>
+                    <span id="info-unlock-hint"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель сравнения двух объектов -->
+        <div id="compare-panel" class="compare-panel hidden">
+            <div class="card-header">
+                <h2>Сравнение объектов</h2>
+                <button class="close-btn" onclick="closeComparePanel()">&times;</button>
+            </div>
+
+            <div class="compare-selectors">
+                <select id="select-obj-1" aria-label="Первый объект" onchange="onSelectCompareDropdown()"></select>
+                <select id="select-obj-2" aria-label="Второй объект" onchange="onSelectCompareDropdown()"></select>
+            </div>
+
+            <div class="size-visual-box">
+                <div class="size-visual-title">Сопоставление диаметров в едином масштабе</div>
+                <div class="circles-stage">
+                    <div class="circle-item">
+                        <div id="cmp-circle-1" class="planet-preview-circle"></div>
+                        <span id="cmp-circle-label-1">Объект 1</span>
+                    </div>
+                    <div class="circle-item">
+                        <div id="cmp-circle-2" class="planet-preview-circle"></div>
+                        <span id="cmp-circle-label-2">Объект 2</span>
+                    </div>
+                </div>
+            </div>
+
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Параметр</th>
+                        <th id="cmp-th-1">Объект 1</th>
+                        <th id="cmp-th-2">Объект 2</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Диаметр</td>
+                        <td id="cmp-diam-1">-</td>
+                        <td id="cmp-diam-2">-</td>
+                    </tr>
+                    <tr>
+                        <td>Масса</td>
+                        <td id="cmp-mass-1">-</td>
+                        <td id="cmp-mass-2">-</td>
+                    </tr>
+                    <tr>
+                        <td>От Солнца</td>
+                        <td id="cmp-dist-1">-</td>
+                        <td id="cmp-dist-2">-</td>
+                    </tr>
+                    <tr>
+                        <td>Период</td>
+                        <td id="cmp-per-1">-</td>
+                        <td id="cmp-per-2">-</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="cmp-ratios" class="ratios-box"></div>
+        </div>
+
+        <!-- Нижний ползунок времени -->
+        <div class="time-controls">
+            <button id="anim-btn" class="ctrl-btn" onclick="toggleTimeAnimation()">▶ Анимация</button>
+
+            <div class="slider-wrapper">
+                <div class="slider-labels">
+                    <span>01.01.1900</span>
+                    <strong id="current-date-display" style="color: #e0e8ff;">01.01.2000</strong>
+                    <span>31.12.2100</span>
+                </div>
+                <input type="range" id="date-slider" aria-label="Ползунок даты" oninput="onSliderDateChange()">
+            </div>
+
+            <div class="date-inputs">
+                <input type="date" id="date-picker" aria-label="Выбор даты" min="1900-01-01" max="2100-12-31" onchange="onPickerDateChange()">
+                <button class="ctrl-btn" onclick="setTodayDate()">Сегодня</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- КОНСТАНТЫ ВРЕМЕНИ (1900 - 2100 гг. и Эпоха J2000) ---
+        const MIN_DATE_MS = Date.UTC(1900, 0, 1);
+        const MAX_DATE_MS = Date.UTC(2100, 11, 31);
+        const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+        const MS_PER_DAY = 86400000;
+        const AU_IN_KM = 149597870.7;
+
+        let currentDateMs = Date.now();
+        let isSolarSystemActive = false;
+        let isTimeAnimating = false;
+
+        let celestialBodies = [];
+        let selectedSingleObj = null;
+        let isCompareMode = false;
+        let compareSelection = [];
+
+        // --- НАВИГАЦИЯ ПО ЭКРАНАМ ---
+        function switchScreen(screenId) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('model-screen').classList.add('hidden');
+
+            document.getElementById('login-msg').innerText = '';
+            document.getElementById('reg-msg').innerText = '';
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        async function handleLogin() {
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            const msgEl = document.getElementById('login-msg');
+
+            const response = await window.pywebview.api.login(user, pass);
+            if (response.status === 'success') {
+                switchScreen('menu-screen');
+            } else {
+                msgEl.className = 'message error';
+                msgEl.innerText = response.message;
+            }
+        }
+
+        async function handleRegister() {
+            const user = document.getElementById('reg-user').value;
+            const pass = document.getElementById('reg-pass').value;
+            const msgEl = document.getElementById('reg-msg');
+
+            const response = await window.pywebview.api.register(user, pass);
+            msgEl.className = 'message success';
+            msgEl.innerText = response.message;
+
+            document.getElementById('reg-user').value = '';
+            document.getElementById('reg-pass').value = '';
+        }
+
+        async function handleMenu(section) {
+            await window.pywebview.api['menu_action'](section);
+        }
+
+        async function openSolarSystem() {
+            window.pywebview.api['menu_action']('2D-модель');
+            celestialBodies = await window.pywebview.api.get_solar_system_data();
+            celestialBodies.forEach(b => {
+                b.screenX = 0;
+                b.screenY = 0;
+                b.auX = 0;
+                b.auY = 0;
+            });
+
+            populateCompareDropdowns();
+            initTimeControls();
+            setTodayDate();
+
+            isSolarSystemActive = true;
+            isCompareMode = false;
+            compareSelection = [];
+            closeInfoCard();
+            closeComparePanel();
+            switchScreen('model-screen');
+        }
+
+        function closeSolarSystem() {
+            isSolarSystemActive = false;
+            isTimeAnimating = false;
+            document.getElementById('anim-btn').innerText = '▶ Анимация';
+            canvas.style.cursor = 'default';
+            switchScreen('menu-screen');
+        }
+
+        function logout() {
+            isSolarSystemActive = false;
+            isTimeAnimating = false;
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            switchScreen('login-screen');
+        }
+
+        // --- УПРАВЛЕНИЕ ВРЕМЕНЕМ (1900 - 2100 гг.) ---
+        function initTimeControls() {
+            const slider = document.getElementById('date-slider');
+            slider.min = Math.floor(MIN_DATE_MS / MS_PER_DAY);
+            slider.max = Math.floor(MAX_DATE_MS / MS_PER_DAY);
+        }
+
+        function updateDateUI(ms) {
+            currentDateMs = Math.max(MIN_DATE_MS, Math.min(MAX_DATE_MS, ms));
+            const d = new Date(currentDateMs);
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+
+            document.getElementById('date-slider').value = Math.floor(currentDateMs / MS_PER_DAY);
+            document.getElementById('date-picker').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('current-date-display').innerText = `${dd}.${mm}.${yyyy}`;
+
+            if (!document.getElementById('compare-panel').classList.contains('hidden')) {
+                updateComparisonView();
+            }
+        }
+
+        function onSliderDateChange() {
+            const days = parseInt(document.getElementById('date-slider').value, 10);
+            updateDateUI(days * MS_PER_DAY);
+        }
+
+        function onPickerDateChange() {
+            const val = document.getElementById('date-picker').value;
+            if (!val) return;
+            const parts = val.split('-');
+            const ms = Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            updateDateUI(ms);
+        }
+
+        function setTodayDate() {
+            const now = new Date();
+            const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            updateDateUI(todayUtc);
+        }
+
+        function toggleTimeAnimation() {
+            isTimeAnimating = !isTimeAnimating;
+            document.getElementById('anim-btn').innerText = isTimeAnimating ? '⏸ Пауза' : '▶ Анимация';
+        }
+
+        // --- РАСЧЕТ АСТРОНОМИЧЕСКИХ КООРДИНАТ ---
+        function updatePlanetPositions() {
+            const daysSinceJ2000 = (currentDateMs - J2000_MS) / MS_PER_DAY;
+
+            celestialBodies.forEach(body => {
+                if (body.is_star) {
+                    body.auX = 0;
+                    body.auY = 0;
+                    body.currentLonRad = 0;
+                    return;
+                }
+                const lonDeg = (body.L0 + 360.0 * (daysSinceJ2000 / body.T)) % 360;
+                const lonRad = (lonDeg * Math.PI) / 180.0;
+                body.currentLonRad = lonRad;
+
+                body.auX = body.distance_au * Math.cos(lonRad);
+                body.auY = body.distance_au * Math.sin(lonRad);
+            });
+        }
+
+        // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
+        function openInfoCard(body) {
+            selectedSingleObj = body;
+            document.getElementById('info-title').innerText = body.name;
+            document.getElementById('info-features').innerText = body.features;
+            document.getElementById('info-fact').innerText = body.fact;
+            document.getElementById('info-topic-name').innerText = body.topic_name;
+
+            const preview = document.getElementById('info-preview');
+            const size = Math.min(58, Math.max(24, body.visual_radius * 3.5));
+            preview.style.width = `${size}px`;
+            preview.style.height = `${size}px`;
+            preview.style.backgroundColor = body.color;
+
+            if (body.topic_unlocked) {
+                document.getElementById('topic-unlocked-area').classList.remove('hidden');
+                document.getElementById('topic-locked-area').classList.add('hidden');
+            } else {
+                document.getElementById('topic-unlocked-area').classList.add('hidden');
+                document.getElementById('topic-locked-area').classList.remove('hidden');
+                document.getElementById('info-unlock-hint').innerText = body.unlock_hint;
+            }
+
+            document.getElementById('object-info-card').classList.remove('hidden');
+        }
+
+        function closeInfoCard() {
+            selectedSingleObj = null;
+            document.getElementById('object-info-card').classList.add('hidden');
+        }
+
+        async function goToTopic() {
+            if (!selectedSingleObj) return;
+            await window.pywebview.api.open_topic(selectedSingleObj.topic_name);
+            alert(`Переход к теме «${selectedSingleObj.topic_name}» (раздел «Дерево знаний» будет подключен на следующем этапе).`);
+        }
+
+        // --- РЕЖИМ СРАВНЕНИЯ ДВУХ ОБЪЕКТОВ ---
+        function populateCompareDropdowns() {
+            const s1 = document.getElementById('select-obj-1');
+            const s2 = document.getElementById('select-obj-2');
+            s1.innerHTML = '';
+            s2.innerHTML = '';
+
+            celestialBodies.forEach(body => {
+                const opt1 = document.createElement('option');
+                opt1.value = body.id;
+                opt1.text = body.name;
+                s1.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = body.id;
+                opt2.text = body.name;
+                s2.appendChild(opt2);
+            });
+        }
+
+        function toggleCompareMode() {
+            isCompareMode = !isCompareMode;
+            const btn = document.getElementById('compare-mode-btn');
+            const banner = document.getElementById('compare-banner');
+
+            if (isCompareMode) {
+                closeInfoCard();
+                compareSelection = [];
+                btn.classList.add('active');
+                banner.classList.remove('hidden');
+                banner.innerText = 'Кликните на первый объект (или выберите из списка)';
+                document.getElementById('select-obj-1').value = 'earth';
+                document.getElementById('select-obj-2').value = 'jupiter';
+            } else {
+                btn.classList.remove('active');
+                banner.classList.add('hidden');
+                closeComparePanel();
+            }
+        }
+
+        function closeComparePanel() {
+            document.getElementById('compare-panel').classList.add('hidden');
+            compareSelection = [];
+            if (isCompareMode) {
+                document.getElementById('compare-banner').innerText = 'Кликните на первый объект (или выберите из списка)';
+            }
+        }
+
+        function handleCompareClick(body) {
+            if (compareSelection.length === 0) {
+                compareSelection = [body];
+                document.getElementById('compare-banner').innerText = `Выбран: ${body.name}. Теперь выберите второй объект`;
+            } else if (compareSelection.length === 1) {
+                if (compareSelection[0].id === body.id) return;
+                compareSelection.push(body);
+                openComparePanel(compareSelection[0], compareSelection[1]);
+            } else {
+                compareSelection = [body];
+                document.getElementById('compare-panel').classList.add('hidden');
+                document.getElementById('compare-banner').innerText = `Выбран: ${body.name}. Теперь выберите второй объект`;
+            }
+        }
+
+        function onSelectCompareDropdown() {
+            const id1 = document.getElementById('select-obj-1').value;
+            const id2 = document.getElementById('select-obj-2').value;
+            const obj1 = celestialBodies.find(b => b.id === id1);
+            const obj2 = celestialBodies.find(b => b.id === id2);
+            if (obj1 && obj2) {
+                compareSelection = [obj1, obj2];
+                openComparePanel(obj1, obj2);
+            }
+        }
+
+        function formatMass(kg) {
+            const exp = Math.floor(Math.log10(kg));
+            const mantissa = (kg / Math.pow(10, exp)).toFixed(2);
+            return `${mantissa} × 10^${exp} кг`;
+        }
+
+        function openComparePanel(obj1, obj2) {
+            document.getElementById('select-obj-1').value = obj1.id;
+            document.getElementById('select-obj-2').value = obj2.id;
+            document.getElementById('compare-banner').innerText = `Сравнение: ${obj1.name} и ${obj2.name}`;
+            document.getElementById('compare-panel').classList.remove('hidden');
+            updateComparisonView();
+        }
+
+        function updateComparisonView() {
+            if (compareSelection.length < 2) return;
+            const [obj1, obj2] = compareSelection;
+
+            document.getElementById('cmp-th-1').innerText = obj1.name;
+            document.getElementById('cmp-th-2').innerText = obj2.name;
+
+            document.getElementById('cmp-diam-1').innerText = `${obj1.diameter_km.toLocaleString('ru-RU')} км`;
+            document.getElementById('cmp-diam-2').innerText = `${obj2.diameter_km.toLocaleString('ru-RU')} км`;
+
+            document.getElementById('cmp-mass-1').innerText = formatMass(obj1.mass_kg);
+            document.getElementById('cmp-mass-2').innerText = formatMass(obj2.mass_kg);
+
+            document.getElementById('cmp-dist-1').innerText = obj1.is_star ? '0 а.е.' : `${obj1.distance_au} а.е.`;
+            document.getElementById('cmp-dist-2').innerText = obj2.is_star ? '0 а.е.' : `${obj2.distance_au} а.е.`;
+
+            document.getElementById('cmp-per-1').innerText = obj1.period_text;
+            document.getElementById('cmp-per-2').innerText = obj2.period_text;
+
+            const maxDiam = Math.max(obj1.diameter_km, obj2.diameter_km);
+            const maxCirclePx = 70;
+            const size1 = Math.max(4, (obj1.diameter_km / maxDiam) * maxCirclePx);
+            const size2 = Math.max(4, (obj2.diameter_km / maxDiam) * maxCirclePx);
+
+            const c1 = document.getElementById('cmp-circle-1');
+            c1.style.width = `${size1}px`;
+            c1.style.height = `${size1}px`;
+            c1.style.backgroundColor = obj1.color;
+            document.getElementById('cmp-circle-label-1').innerText = obj1.name;
+
+            const c2 = document.getElementById('cmp-circle-2');
+            c2.style.width = `${size2}px`;
+            c2.style.height = `${size2}px`;
+            c2.style.backgroundColor = obj2.color;
+            document.getElementById('cmp-circle-label-2').innerText = obj2.name;
+
+            let sizeRatioText = '';
+            if (obj1.diameter_km >= obj2.diameter_km) {
+                const r = (obj1.diameter_km / obj2.diameter_km).toFixed(1);
+                sizeRatioText = `• <b>${obj1.name}</b> больше <b>${obj2.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+            } else {
+                const r = (obj2.diameter_km / obj1.diameter_km).toFixed(1);
+                sizeRatioText = `• <b>${obj2.name}</b> больше <b>${obj1.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+            }
+
+            let massRatioText = '';
+            if (obj1.mass_kg >= obj2.mass_kg) {
+                const m = Math.round(obj1.mass_kg / obj2.mass_kg);
+                massRatioText = `• <b>${obj1.name}</b> тяжелее <b>${obj2.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+            } else {
+                const m = Math.round(obj2.mass_kg / obj1.mass_kg);
+                massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${obj1.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+            }
+
+            updatePlanetPositions();
+            const distAu = Math.hypot(obj1.auX - obj2.auX, obj1.auY - obj2.auY);
+            const distMillionKm = (distAu * AU_IN_KM) / 1e6;
+
+            const distText = `• Расстояние на выбранную дату: <b>${distAu.toFixed(3)} а.е.</b> (${distMillionKm.toFixed(1)} млн км).`;
+
+            document.getElementById('cmp-ratios').innerHTML = `${sizeRatioText}<br>${massRatioText}<br>${distText}`;
+        }
+
+        // --- ОТРИСОВКА ФОНА И 2D-МОДЕЛИ ---
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        const numStars = 250;
+
+        function getObjectAtCoords(mouseX, mouseY) {
+            for (let i = 0; i < celestialBodies.length; i++) {
+                const b = celestialBodies[i];
+                const dist = Math.hypot(mouseX - b.screenX, mouseY - b.screenY);
+                if (dist <= b.visual_radius + 8) {
+                    return b;
+                }
+            }
+            return null;
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (!isSolarSystemActive) return;
+            const clicked = getObjectAtCoords(e.clientX, e.clientY);
+            if (!clicked) {
+                if (!isCompareMode) closeInfoCard();
+                return;
+            }
+            if (isCompareMode) {
+                handleCompareClick(clicked);
+            } else {
+                openInfoCard(clicked);
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isSolarSystemActive) return;
+            const hovered = getObjectAtCoords(e.clientX, e.clientY);
+            canvas.style.cursor = hovered ? 'pointer' : 'default';
+        });
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.015 + 0.005
+                });
+            }
+        }
+
+        function getLogOrbitRadius(distanceAu, maxScreenRadius, sunRadius) {
+            const maxAu = 30.1;
+            const logFactor = Math.log10(1 + distanceAu * 2.5) / Math.log10(1 + maxAu * 2.5);
+            return sunRadius + 24 + logFactor * (maxScreenRadius - sunRadius - 24);
+        }
+
+        function drawSolarSystem() {
+            if (isTimeAnimating) {
+                updateDateUI(currentDateMs + 0.5 * MS_PER_DAY);
+            }
+
+            updatePlanetPositions();
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 - 15;
+            const maxScreenRadius = Math.min(centerX, centerY) * 0.85;
+            const sunObj = celestialBodies.find(b => b.is_star);
+            const sunRadius = sunObj ? sunObj.visual_radius : 18;
+
+            celestialBodies.forEach(body => {
+                const isSelectedSingle = selectedSingleObj && selectedSingleObj.id === body.id;
+                const isSelectedCompare = compareSelection.some(c => c.id === body.id);
+                const isHighlighted = isSelectedSingle || isSelectedCompare;
+
+                if (body.is_star) {
+                    body.screenX = centerX;
+                    body.screenY = centerY;
+
+                    const glow = ctx.createRadialGradient(centerX, centerY, sunRadius * 0.4, centerX, centerY, sunRadius * 2.8);
+                    glow.addColorStop(0, 'rgba(255, 220, 80, 1)');
+                    glow.addColorStop(0.4, 'rgba(255, 140, 0, 0.45)');
+                    glow.addColorStop(1, 'rgba(255, 100, 0, 0)');
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, sunRadius * 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = glow;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, sunRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = body.color;
+                    ctx.fill();
+
+                    if (isHighlighted) {
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, sunRadius + 5, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#ffe985';
+                    ctx.font = '12px Segoe UI, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(body.name, centerX, centerY + sunRadius + 15);
+                    return;
+                }
+
+                const r = getLogOrbitRadius(body.distance_au, maxScreenRadius, sunRadius);
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+                ctx.strokeStyle = isHighlighted ? 'rgba(130, 185, 255, 0.6)' : 'rgba(130, 165, 255, 0.2)';
+                ctx.lineWidth = isHighlighted ? 1.5 : 1;
+                ctx.stroke();
+
+                const px = centerX + r * Math.cos(body.currentLonRad);
+                const py = centerY + r * Math.sin(body.currentLonRad);
+                body.screenX = px;
+                body.screenY = py;
+
+                if (body.has_ring) {
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(-0.4);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, body.visual_radius * 2.1, body.visual_radius * 0.7, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(238, 208, 140, 0.75)';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.beginPath();
+                ctx.arc(px, py, body.visual_radius, 0, Math.PI * 2);
+                ctx.fillStyle = body.color;
+                ctx.fill();
+
+                if (isHighlighted) {
+                    ctx.beginPath();
+                    ctx.arc(px, py, body.visual_radius + 5, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = isHighlighted ? '#ffffff' : '#d0dcff';
+                ctx.font = isHighlighted ? 'bold 12px Segoe UI, sans-serif' : '11px Segoe UI, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(body.name, px, py - body.visual_radius - 7);
+            });
+        }
+
+        function animate() {
+            const gradient = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, canvas.width
+            );
+            gradient.addColorStop(0, '#0b0e23');
+            gradient.addColorStop(1, '#03040a');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.2) {
+                    star.speed = -star.speed;
+                }
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            if (isSolarSystemActive) {
+                drawSolarSystem();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animate();
+    </script>
+</body>
+</html>
