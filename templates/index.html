@@ -527,12 +527,24 @@
         <h1>Astronomy_app</h1>
         <p id="menu-subtitle" class="subtitle">Главное меню</p>
         <div class="menu-grid">
-            <button class="menu-btn" onclick="handleMenu('Дерево знаний')">Дерево знаний</button>
+            <button class="menu-btn" onclick="openKnowledgeTree()">Дерево знаний</button>
             <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
             <button class="menu-btn" onclick="handleMenu('Профиль')">Профиль</button>
             <button class="menu-btn" onclick="handleMenu('Достижения')">Достижения</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+
+    <!-- ОКНО ДЕРЕВО ЗНАНИЙ -->
+    <div id="tree-screen" class="container hidden">
+        <h1>Дерево знаний</h1>
+        <p class="subtitle">Выберите раздел для изучения</p>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="handleTreeCategory('Солнечная система')">Солнечная система</button>
+            <button class="menu-btn" onclick="handleTreeCategory('Экстремальные объекты')">Экстремальные объекты</button>
+            <button class="menu-btn" onclick="handleTreeCategory('Космология')">Космология</button>
+        </div>
+        <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
     <!-- 4. ОКНО 2D-МОДЕЛИ -->
@@ -543,7 +555,7 @@
                 <button id="compare-mode-btn" class="top-btn" onclick="toggleCompareMode()">⚖ Сравнить</button>
             </div>
             <div class="top-right-group">
-                <button class="top-btn" onclick="closeSolarSystem()">← В меню</button>
+                <button class="top-btn" onclick="closeSolarSystem()">← В главное меню</button>
             </div>
         </div>
 
@@ -684,6 +696,7 @@
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('model-screen').classList.add('hidden');
+            document.getElementById('tree-screen').classList.add('hidden');
 
             document.getElementById('login-msg').innerText = '';
             document.getElementById('reg-msg').innerText = '';
@@ -733,6 +746,15 @@
 
         async function handleMenu(section) {
             await window.pywebview.api['menu_action'](section);
+        }
+
+        function openKnowledgeTree() {
+            window.pywebview.api['menu_action']('Дерево знаний');
+            switchScreen('tree-screen');
+        }
+
+        function handleTreeCategory(categoryName) {
+            window.pywebview.api['menu_action'](`Дерево знаний -> ${categoryName}`);
         }
 
         async function openSolarSystem() {
