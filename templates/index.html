@@ -494,6 +494,73 @@
             font-size: 13px;
             white-space: nowrap;
         }
+
+                /* --- ЭКРАН ПРОФИЛЯ --- */
+        .profile-card {
+            background: rgba(5, 10, 25, 0.75);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .profile-label {
+            color: #8a99c0;
+        }
+
+        .profile-value {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            border: 1px solid rgba(130, 180, 255, 0.4);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e0e8ff;
+        }
+
+        .xp-section {
+            margin-top: 10px;
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9eb2e0;
+            margin-bottom: 6px;
+        }
+
+        .xp-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(15, 22, 45, 0.95);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 12%;
+            background: linear-gradient(90deg, #4d88ff 0%, #7aa7ff 100%);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
     </style>
 </head>
 <body>
@@ -529,7 +596,7 @@
         <div class="menu-grid">
             <button class="menu-btn" onclick="openKnowledgeTree()">Дерево знаний</button>
             <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
-            <button class="menu-btn" onclick="handleMenu('Профиль')">Профиль</button>
+            <button class="menu-btn" onclick="openProfile()">Профиль</button>
             <button class="menu-btn" onclick="handleMenu('Достижения')">Достижения</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
@@ -544,6 +611,35 @@
             <button class="menu-btn" onclick="handleTreeCategory('Экстремальные объекты')">Экстремальные объекты</button>
             <button class="menu-btn" onclick="handleTreeCategory('Космология')">Космология</button>
         </div>
+        <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
+    </div>
+
+    <!-- ОКНО ПРОФИЛЬ -->
+    <div id="profile-screen" class="container hidden">
+        <h1>Профиль</h1>
+        <p class="subtitle">Информация о пользователе</p>
+
+        <div class="profile-card">
+            <div class="profile-row">
+                <span class="profile-label">Логин:</span>
+                <span id="profile-login" class="profile-value">Гость</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">Текущий уровень:</span>
+                <span id="profile-level" class="level-badge">Уровень 1</span>
+            </div>
+
+            <div class="xp-section">
+                <div class="xp-header">
+                    <span>Опыт до следующего уровня</span>
+                    <span id="profile-xp-text">12 / 100</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div id="profile-xp-fill" class="xp-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
         <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
@@ -697,11 +793,26 @@
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('model-screen').classList.add('hidden');
             document.getElementById('tree-screen').classList.add('hidden');
+            document.getElementById('profile-screen').classList.add('hidden');
 
             document.getElementById('login-msg').innerText = '';
             document.getElementById('reg-msg').innerText = '';
             document.getElementById(screenId).classList.remove('hidden');
         }
+
+        // Отправка форм входа и регистрации по нажатию Enter
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                const loginScreen = document.getElementById('login-screen');
+                const registerScreen = document.getElementById('register-screen');
+
+                if (!loginScreen.classList.contains('hidden')) {
+                    handleLogin();
+                } else if (!registerScreen.classList.contains('hidden')) {
+                    handleRegister();
+                }
+            }
+        });
 
         async function handleLogin() {
             const user = document.getElementById('login-user').value;
@@ -755,6 +866,27 @@
 
         function handleTreeCategory(categoryName) {
             window.pywebview.api['menu_action'](`Дерево знаний -> ${categoryName}`);
+        }
+
+        async function openProfile() {
+            window.pywebview.api['menu_action']('Профиль');
+
+            // Получаем актуальный логин из Python
+            const userResp = await window.pywebview.api.get_current_user();
+            const loginName = userResp.status === 'success' ? userResp.login : 'admin';
+
+            // Заглушка уровня и опыта (пока всегда 1 уровень и 12/100)
+            const level = 1;
+            const currentXp = 32;
+            const maxXp = 100;
+            const percent = Math.min(100, Math.round((currentXp / maxXp) * 100));
+
+            document.getElementById('profile-login').innerText = loginName;
+            document.getElementById('profile-level').innerText = `Уровень ${level}`;
+            document.getElementById('profile-xp-text').innerText = `${currentXp} / ${maxXp}`;
+            document.getElementById('profile-xp-fill').style.width = `${percent}%`;
+
+            switchScreen('profile-screen');
         }
 
         async function openSolarSystem() {
@@ -1072,7 +1204,11 @@
             if (!isSolarSystemActive) return;
             const clicked = getObjectAtCoords(e.clientX, e.clientY);
             if (!clicked) {
-                if (!isCompareMode) closeInfoCard();
+                if (isCompareMode) {
+                    closeComparePanel();
+                } else {
+                    closeInfoCard();
+                }
                 return;
             }
             if (isCompareMode) {
