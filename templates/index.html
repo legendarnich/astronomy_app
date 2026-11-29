@@ -282,8 +282,24 @@
         }
 
         .planet-preview-circle {
+            position: relative;
             border-radius: 50%;
             box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Кольцо для превью Сатурна */
+        .planet-preview-circle.with-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 220%;
+            height: 65%;
+            border: 3px solid rgba(238, 208, 140, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(-22deg);
+            pointer-events: none;
+            box-sizing: border-box;
         }
 
         .info-section-title {
@@ -509,7 +525,7 @@
     <!-- 3. ГЛАВНОЕ МЕНЮ -->
     <div id="menu-screen" class="container hidden">
         <h1>Astronomy_app</h1>
-        <p class="subtitle">Главное меню</p>
+        <p id="menu-subtitle" class="subtitle">Главное меню</p>
         <div class="menu-grid">
             <button class="menu-btn" onclick="handleMenu('Дерево знаний')">Дерево знаний</button>
             <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
@@ -681,6 +697,7 @@
 
             const response = await window.pywebview.api.login(user, pass);
             if (response.status === 'success') {
+                document.getElementById('menu-subtitle').innerText = `Главное меню • Профиль: ${response.login}`;
                 switchScreen('menu-screen');
             } else {
                 msgEl.className = 'message error';
@@ -694,11 +711,24 @@
             const msgEl = document.getElementById('reg-msg');
 
             const response = await window.pywebview.api.register(user, pass);
-            msgEl.className = 'message success';
-            msgEl.innerText = response.message;
+            if (response.status === 'success') {
+                document.getElementById('reg-user').value = '';
+                document.getElementById('reg-pass').value = '';
+                document.getElementById('menu-subtitle').innerText = `Главное меню • Профиль: ${response.login}`;
+                switchScreen('menu-screen');
+            } else {
+                msgEl.className = 'message error';
+                msgEl.innerText = response.message;
+            }
+        }
 
-            document.getElementById('reg-user').value = '';
-            document.getElementById('reg-pass').value = '';
+        async function logout() {
+            await window.pywebview.api.logout();
+            isSolarSystemActive = false;
+            isTimeAnimating = false;
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            switchScreen('login-screen');
         }
 
         async function handleMenu(section) {
@@ -733,14 +763,6 @@
             document.getElementById('anim-btn').innerText = '▶ Анимация';
             canvas.style.cursor = 'default';
             switchScreen('menu-screen');
-        }
-
-        function logout() {
-            isSolarSystemActive = false;
-            isTimeAnimating = false;
-            document.getElementById('login-user').value = '';
-            document.getElementById('login-pass').value = '';
-            switchScreen('login-screen');
         }
 
         // --- УПРАВЛЕНИЕ ВРЕМЕНЕМ (1900 - 2100 гг.) ---
@@ -811,6 +833,7 @@
         }
 
         // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
+                // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
         function openInfoCard(body) {
             selectedSingleObj = body;
             document.getElementById('info-title').innerText = body.name;
@@ -818,11 +841,13 @@
             document.getElementById('info-fact').innerText = body.fact;
             document.getElementById('info-topic-name').innerText = body.topic_name;
 
+            // Иллюстрация (визуальное превью + кольцо для Сатурна)
             const preview = document.getElementById('info-preview');
             const size = Math.min(58, Math.max(24, body.visual_radius * 3.5));
             preview.style.width = `${size}px`;
             preview.style.height = `${size}px`;
             preview.style.backgroundColor = body.color;
+            preview.classList.toggle('with-ring', Boolean(body.has_ring));
 
             if (body.topic_unlocked) {
                 document.getElementById('topic-unlocked-area').classList.remove('hidden');
@@ -935,7 +960,7 @@
             updateComparisonView();
         }
 
-        function updateComparisonView() {
+                function updateComparisonView() {
             if (compareSelection.length < 2) return;
             const [obj1, obj2] = compareSelection;
 
@@ -954,6 +979,7 @@
             document.getElementById('cmp-per-1').innerText = obj1.period_text;
             document.getElementById('cmp-per-2').innerText = obj2.period_text;
 
+            // 1. Визуализация размеров в едином масштабе (+ кольцо для Сатурна)
             const maxDiam = Math.max(obj1.diameter_km, obj2.diameter_km);
             const maxCirclePx = 70;
             const size1 = Math.max(4, (obj1.diameter_km / maxDiam) * maxCirclePx);
@@ -963,14 +989,17 @@
             c1.style.width = `${size1}px`;
             c1.style.height = `${size1}px`;
             c1.style.backgroundColor = obj1.color;
+            c1.classList.toggle('with-ring', Boolean(obj1.has_ring));
             document.getElementById('cmp-circle-label-1').innerText = obj1.name;
 
             const c2 = document.getElementById('cmp-circle-2');
             c2.style.width = `${size2}px`;
             c2.style.height = `${size2}px`;
             c2.style.backgroundColor = obj2.color;
+            c2.classList.toggle('with-ring', Boolean(obj2.has_ring));
             document.getElementById('cmp-circle-label-2').innerText = obj2.name;
 
+            // 2. Соотношения размеров и масс
             let sizeRatioText = '';
             if (obj1.diameter_km >= obj2.diameter_km) {
                 const r = (obj1.diameter_km / obj2.diameter_km).toFixed(1);
@@ -989,6 +1018,7 @@
                 massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${obj1.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             }
 
+            // 3. Текущее расстояние между объектами на выбранную дату
             updatePlanetPositions();
             const distAu = Math.hypot(obj1.auX - obj2.auX, obj1.auY - obj2.auY);
             const distMillionKm = (distAu * AU_IN_KM) / 1e6;
@@ -997,6 +1027,7 @@
 
             document.getElementById('cmp-ratios').innerHTML = `${sizeRatioText}<br>${massRatioText}<br>${distText}`;
         }
+
 
         // --- ОТРИСОВКА ФОНА И 2D-МОДЕЛИ ---
         const canvas = document.getElementById('space-canvas');

@@ -6,13 +6,15 @@ from bottle import Bottle, static_file
 
 app = Bottle()
 
+
 @app.route('/')
 def index():
     return static_file('index.html', root='./templates')
 
+
 class Api:
-  
-  def __init__(self):
+
+    def __init__(self):
         self._user_id = None
         self._login = None
 
@@ -45,13 +47,11 @@ class Api:
     def logout(self):
         self._user_id = None
         self._login = None
-
         return {"status": "success"}
 
     def get_current_user(self):
         if self._user_id is None:
             return {"status": "error", "message": "Не выполнен вход"}
-
         else:
             return {"status": "success", "login": self._login}
 
@@ -239,10 +239,18 @@ class Api:
             }
         ]
 
+
 def start_server():
     app.run(host='127.0.0.1', port=8080, quiet=True)
 
+
 if __name__ == '__main__':
+    conn = get_connection()
+    try:
+        init_db(conn)
+    finally:
+        conn.close()
+
     server_thread = threading.Thread(target=start_server, daemon=True)
     server_thread.start()
 
@@ -258,9 +266,3 @@ if __name__ == '__main__':
         background_color='#050510'
     )
     webview.start()
-
-
-
-
-
-
