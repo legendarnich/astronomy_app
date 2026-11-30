@@ -480,11 +480,13 @@
             gap: 8px;
         }
 
-        .date-inputs input[type="date"] {
-            width: auto;
+        .date-inputs input[type="text"] {
+            width: 112px;
             margin: 0;
             padding: 7px 10px;
             font-size: 13px;
+            text-align: center;
+            letter-spacing: 0.5px;
         }
 
         .ctrl-btn {
@@ -763,7 +765,10 @@
             </div>
 
             <div class="date-inputs">
-                <input type="date" id="date-picker" aria-label="Выбор даты" min="1900-01-01" max="2100-12-31" onchange="onPickerDateChange()">
+                <input type="text" id="date-input" aria-label="Ввод даты вручную" placeholder="ДД.ММ.ГГГГ" maxlength="10"
+                       oninput="formatDateInput(this)"
+                       onkeydown="if(event.key==='Enter') applyManualDate()"
+                       onblur="applyManualDate()">
                 <button class="ctrl-btn" onclick="setTodayDate()">Сегодня</button>
             </div>
         </div>
@@ -932,27 +937,62 @@
             const yyyy = d.getUTCFullYear();
             const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
             const dd = String(d.getUTCDate()).padStart(2, '0');
+            const formatted = `${dd}.${mm}.${yyyy}`;
 
             document.getElementById('date-slider').value = Math.floor(currentDateMs / MS_PER_DAY);
-            document.getElementById('date-picker').value = `${yyyy}-${mm}-${dd}`;
-            document.getElementById('current-date-display').innerText = `${dd}.${mm}.${yyyy}`;
+            document.getElementById('date-input').value = formatted;
+            document.getElementById('current-date-display').innerText = formatted;
 
             if (!document.getElementById('compare-panel').classList.contains('hidden')) {
                 updateComparisonView();
             }
         }
 
+        // Автоматическая подстановка точек при вводе цифр (ДД.ММ.ГГГГ)
+        function formatDateInput(el) {
+            let digits = el.value.replace(/\D/g, '').slice(0, 8);
+            if (digits.length >= 5) {
+                el.value = `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+            } else if (digits.length >= 3) {
+                el.value = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+            } else {
+                el.value = digits;
+            }
+        }
+
+        // Проверка и применение введённой с клавиатуры даты
+        function applyManualDate() {
+            const val = document.getElementById('date-input').value.trim();
+            const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(val);
+
+            if (!match) {
+                // Если формат неполный или неверный — возвращаем текущую валидную дату
+                updateDateUI(currentDateMs);
+                return;
+            }
+
+            const day = parseInt(match[1], 10);
+            const month = parseInt(match[2], 10);
+            const year = parseInt(match[3], 10);
+
+            const ms = Date.UTC(year, month - 1, day);
+            const checkDate = new Date(ms);
+
+            // Проверка на существование даты (например, отсекает 31.02.2020) и диапазон 1900–2100
+            const isRealDate = checkDate.getUTCFullYear() === year &&
+                               checkDate.getUTCMonth() === month - 1 &&
+                               checkDate.getUTCDate() === day;
+
+            if (isRealDate && ms >= MIN_DATE_MS && ms <= MAX_DATE_MS) {
+                updateDateUI(ms);
+            } else {
+                updateDateUI(currentDateMs);
+            }
+        }
+
         function onSliderDateChange() {
             const days = parseInt(document.getElementById('date-slider').value, 10);
             updateDateUI(days * MS_PER_DAY);
-        }
-
-        function onPickerDateChange() {
-            const val = document.getElementById('date-picker').value;
-            if (!val) return;
-            const parts = val.split('-');
-            const ms = Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-            updateDateUI(ms);
         }
 
         function setTodayDate() {
@@ -1114,7 +1154,24 @@
             updateComparisonView();
         }
 
-                function updateComparisonView() {
+        // Словарь названий в родительном падеже (кого? чего?)
+        const genitiveNames = {
+            'Солнце': 'Солнца',
+            'Меркурий': 'Меркурия',
+            'Венера': 'Венеры',
+            'Земля': 'Земли',
+            'Марс': 'Марса',
+            'Юпитер': 'Юпитера',
+            'Сатурн': 'Сатурна',
+            'Уран': 'Урана',
+            'Нептун': 'Нептуна'
+        };
+
+        function getGenitiveName(name) {
+            return genitiveNames[name] || name;
+        }
+
+        function updateComparisonView() {
             if (compareSelection.length < 2) return;
             const [obj1, obj2] = compareSelection;
 
@@ -1153,35 +1210,42 @@
             c2.classList.toggle('with-ring', Boolean(obj2.has_ring));
             document.getElementById('cmp-circle-label-2').innerText = obj2.name;
 
-            // 2. Соотношения размеров и масс
+            // 2. Соотношения размеров и масс (второе название в родительном падеже)
             let sizeRatioText = '';
             if (obj1.diameter_km >= obj2.diameter_km) {
                 const r = (obj1.diameter_km / obj2.diameter_km).toFixed(1);
-                sizeRatioText = `• <b>${obj1.name}</b> больше <b>${obj2.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+                sizeRatioText = `• <b>${obj1.name}</b> больше <b>${getGenitiveName(obj2.name)}</b> по диаметру в <b>${r}</b> раз(а).`;
             } else {
                 const r = (obj2.diameter_km / obj1.diameter_km).toFixed(1);
-                sizeRatioText = `• <b>${obj2.name}</b> больше <b>${obj1.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+                sizeRatioText = `• <b>${obj2.name}</b> больше <b>${getGenitiveName(obj1.name)}</b> по диаметру в <b>${r}</b> раз(а).`;
             }
 
             let massRatioText = '';
             if (obj1.mass_kg >= obj2.mass_kg) {
-                const m = Math.round(obj1.mass_kg / obj2.mass_kg);
-                massRatioText = `• <b>${obj1.name}</b> тяжелее <b>${obj2.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+                const m = Number((obj1.mass_kg / obj2.mass_kg).toFixed(1));
+                massRatioText = `• <b>${obj1.name}</b> тяжелее <b>${getGenitiveName(obj2.name)}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             } else {
-                const m = Math.round(obj2.mass_kg / obj1.mass_kg);
-                massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${obj1.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+                const m = Number((obj2.mass_kg / obj1.mass_kg).toFixed(1));
+                massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${getGenitiveName(obj1.name)}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             }
 
-            // 3. Текущее расстояние между объектами на выбранную дату
+            // 3. Текущее расстояние между объектами на выбранную дату (перевод в млрд км при >= 1000 млн км)
             updatePlanetPositions();
             const distAu = Math.hypot(obj1.auX - obj2.auX, obj1.auY - obj2.auY);
             const distMillionKm = (distAu * AU_IN_KM) / 1e6;
 
-            const distText = `• Расстояние на выбранную дату: <b>${distAu.toFixed(3)} а.е.</b> (${distMillionKm.toFixed(1)} млн км).`;
+            let formattedKmText = '';
+            if (distMillionKm >= 1000) {
+                const distBillionKm = distMillionKm / 1000;
+                formattedKmText = `${distBillionKm.toFixed(2)} млрд км`;
+            } else {
+                formattedKmText = `${distMillionKm.toFixed(1)} млн км`;
+            }
+
+            const distText = `• Расстояние на выбранную дату: <b>${distAu.toFixed(3)} а.е.</b> (${formattedKmText}).`;
 
             document.getElementById('cmp-ratios').innerHTML = `${sizeRatioText}<br>${massRatioText}<br>${distText}`;
         }
-
 
         // --- ОТРИСОВКА ФОНА И 2D-МОДЕЛИ ---
         const canvas = document.getElementById('space-canvas');
