@@ -282,8 +282,24 @@
         }
 
         .planet-preview-circle {
+            position: relative;
             border-radius: 50%;
             box-shadow: inset -6px -6px 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Кольцо для превью Сатурна */
+        .planet-preview-circle.with-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 220%;
+            height: 65%;
+            border: 3px solid rgba(238, 208, 140, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(-22deg);
+            pointer-events: none;
+            box-sizing: border-box;
         }
 
         .info-section-title {
@@ -464,11 +480,13 @@
             gap: 8px;
         }
 
-        .date-inputs input[type="date"] {
-            width: auto;
+        .date-inputs input[type="text"] {
+            width: 112px;
             margin: 0;
             padding: 7px 10px;
             font-size: 13px;
+            text-align: center;
+            letter-spacing: 0.5px;
         }
 
         .ctrl-btn {
@@ -477,6 +495,73 @@
             margin: 0;
             font-size: 13px;
             white-space: nowrap;
+        }
+
+                /* --- ЭКРАН ПРОФИЛЯ --- */
+        .profile-card {
+            background: rgba(5, 10, 25, 0.75);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .profile-label {
+            color: #8a99c0;
+        }
+
+        .profile-value {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            border: 1px solid rgba(130, 180, 255, 0.4);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e0e8ff;
+        }
+
+        .xp-section {
+            margin-top: 10px;
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9eb2e0;
+            margin-bottom: 6px;
+        }
+
+        .xp-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(15, 22, 45, 0.95);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 12%;
+            background: linear-gradient(90deg, #4d88ff 0%, #7aa7ff 100%);
+            border-radius: 6px;
+            transition: width 0.3s ease;
         }
     </style>
 </head>
@@ -509,14 +594,55 @@
     <!-- 3. ГЛАВНОЕ МЕНЮ -->
     <div id="menu-screen" class="container hidden">
         <h1>Astronomy_app</h1>
-        <p class="subtitle">Главное меню</p>
+        <p id="menu-subtitle" class="subtitle">Главное меню</p>
         <div class="menu-grid">
-            <button class="menu-btn" onclick="handleMenu('Дерево знаний')">Дерево знаний</button>
+            <button class="menu-btn" onclick="openKnowledgeTree()">Дерево знаний</button>
             <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
-            <button class="menu-btn" onclick="handleMenu('Профиль')">Профиль</button>
+            <button class="menu-btn" onclick="openProfile()">Профиль</button>
             <button class="menu-btn" onclick="handleMenu('Достижения')">Достижения</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+
+    <!-- ОКНО ДЕРЕВО ЗНАНИЙ -->
+    <div id="tree-screen" class="container hidden">
+        <h1>Дерево знаний</h1>
+        <p class="subtitle">Выберите раздел для изучения</p>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="handleTreeCategory('Солнечная система')">Солнечная система</button>
+            <button class="menu-btn" onclick="handleTreeCategory('Экстремальные объекты')">Экстремальные объекты</button>
+            <button class="menu-btn" onclick="handleTreeCategory('Космология')">Космология</button>
+        </div>
+        <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
+    </div>
+
+    <!-- ОКНО ПРОФИЛЬ -->
+    <div id="profile-screen" class="container hidden">
+        <h1>Профиль</h1>
+        <p class="subtitle">Информация о пользователе</p>
+
+        <div class="profile-card">
+            <div class="profile-row">
+                <span class="profile-label">Логин:</span>
+                <span id="profile-login" class="profile-value">Гость</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">Текущий уровень:</span>
+                <span id="profile-level" class="level-badge">Уровень 1</span>
+            </div>
+
+            <div class="xp-section">
+                <div class="xp-header">
+                    <span>Опыт до следующего уровня</span>
+                    <span id="profile-xp-text">12 / 100</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div id="profile-xp-fill" class="xp-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
     <!-- 4. ОКНО 2D-МОДЕЛИ -->
@@ -527,7 +653,7 @@
                 <button id="compare-mode-btn" class="top-btn" onclick="toggleCompareMode()">⚖ Сравнить</button>
             </div>
             <div class="top-right-group">
-                <button class="top-btn" onclick="closeSolarSystem()">← В меню</button>
+                <button class="top-btn" onclick="closeSolarSystem()">← В главное меню</button>
             </div>
         </div>
 
@@ -639,7 +765,10 @@
             </div>
 
             <div class="date-inputs">
-                <input type="date" id="date-picker" aria-label="Выбор даты" min="1900-01-01" max="2100-12-31" onchange="onPickerDateChange()">
+                <input type="text" id="date-input" aria-label="Ввод даты вручную" placeholder="ДД.ММ.ГГГГ" maxlength="10"
+                       oninput="formatDateInput(this)"
+                       onkeydown="if(event.key==='Enter') applyManualDate()"
+                       onblur="applyManualDate()">
                 <button class="ctrl-btn" onclick="setTodayDate()">Сегодня</button>
             </div>
         </div>
@@ -668,11 +797,27 @@
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('model-screen').classList.add('hidden');
+            document.getElementById('tree-screen').classList.add('hidden');
+            document.getElementById('profile-screen').classList.add('hidden');
 
             document.getElementById('login-msg').innerText = '';
             document.getElementById('reg-msg').innerText = '';
             document.getElementById(screenId).classList.remove('hidden');
         }
+
+        // Отправка форм входа и регистрации по нажатию Enter
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                const loginScreen = document.getElementById('login-screen');
+                const registerScreen = document.getElementById('register-screen');
+
+                if (!loginScreen.classList.contains('hidden')) {
+                    handleLogin();
+                } else if (!registerScreen.classList.contains('hidden')) {
+                    handleRegister();
+                }
+            }
+        });
 
         async function handleLogin() {
             const user = document.getElementById('login-user').value;
@@ -681,6 +826,7 @@
 
             const response = await window.pywebview.api.login(user, pass);
             if (response.status === 'success') {
+                document.getElementById('menu-subtitle').innerText = `Главное меню • Профиль: ${response.login}`;
                 switchScreen('menu-screen');
             } else {
                 msgEl.className = 'message error';
@@ -694,15 +840,58 @@
             const msgEl = document.getElementById('reg-msg');
 
             const response = await window.pywebview.api.register(user, pass);
-            msgEl.className = 'message success';
-            msgEl.innerText = response.message;
+            if (response.status === 'success') {
+                document.getElementById('reg-user').value = '';
+                document.getElementById('reg-pass').value = '';
+                document.getElementById('menu-subtitle').innerText = `Главное меню • Профиль: ${response.login}`;
+                switchScreen('menu-screen');
+            } else {
+                msgEl.className = 'message error';
+                msgEl.innerText = response.message;
+            }
+        }
 
-            document.getElementById('reg-user').value = '';
-            document.getElementById('reg-pass').value = '';
+        async function logout() {
+            await window.pywebview.api.logout();
+            isSolarSystemActive = false;
+            isTimeAnimating = false;
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            switchScreen('login-screen');
         }
 
         async function handleMenu(section) {
             await window.pywebview.api['menu_action'](section);
+        }
+
+        function openKnowledgeTree() {
+            window.pywebview.api['menu_action']('Дерево знаний');
+            switchScreen('tree-screen');
+        }
+
+        function handleTreeCategory(categoryName) {
+            window.pywebview.api['menu_action'](`Дерево знаний -> ${categoryName}`);
+        }
+
+        async function openProfile() {
+            window.pywebview.api['menu_action']('Профиль');
+
+            // Получаем актуальный логин из Python
+            const userResp = await window.pywebview.api.get_current_user();
+            const loginName = userResp.status === 'success' ? userResp.login : 'admin';
+
+            // Заглушка уровня и опыта (пока всегда 1 уровень и 12/100)
+            const level = 1;
+            const currentXp = 32;
+            const maxXp = 100;
+            const percent = Math.min(100, Math.round((currentXp / maxXp) * 100));
+
+            document.getElementById('profile-login').innerText = loginName;
+            document.getElementById('profile-level').innerText = `Уровень ${level}`;
+            document.getElementById('profile-xp-text').innerText = `${currentXp} / ${maxXp}`;
+            document.getElementById('profile-xp-fill').style.width = `${percent}%`;
+
+            switchScreen('profile-screen');
         }
 
         async function openSolarSystem() {
@@ -735,14 +924,6 @@
             switchScreen('menu-screen');
         }
 
-        function logout() {
-            isSolarSystemActive = false;
-            isTimeAnimating = false;
-            document.getElementById('login-user').value = '';
-            document.getElementById('login-pass').value = '';
-            switchScreen('login-screen');
-        }
-
         // --- УПРАВЛЕНИЕ ВРЕМЕНЕМ (1900 - 2100 гг.) ---
         function initTimeControls() {
             const slider = document.getElementById('date-slider');
@@ -756,27 +937,62 @@
             const yyyy = d.getUTCFullYear();
             const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
             const dd = String(d.getUTCDate()).padStart(2, '0');
+            const formatted = `${dd}.${mm}.${yyyy}`;
 
             document.getElementById('date-slider').value = Math.floor(currentDateMs / MS_PER_DAY);
-            document.getElementById('date-picker').value = `${yyyy}-${mm}-${dd}`;
-            document.getElementById('current-date-display').innerText = `${dd}.${mm}.${yyyy}`;
+            document.getElementById('date-input').value = formatted;
+            document.getElementById('current-date-display').innerText = formatted;
 
             if (!document.getElementById('compare-panel').classList.contains('hidden')) {
                 updateComparisonView();
             }
         }
 
+        // Автоматическая подстановка точек при вводе цифр (ДД.ММ.ГГГГ)
+        function formatDateInput(el) {
+            let digits = el.value.replace(/\D/g, '').slice(0, 8);
+            if (digits.length >= 5) {
+                el.value = `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+            } else if (digits.length >= 3) {
+                el.value = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+            } else {
+                el.value = digits;
+            }
+        }
+
+        // Проверка и применение введённой с клавиатуры даты
+        function applyManualDate() {
+            const val = document.getElementById('date-input').value.trim();
+            const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(val);
+
+            if (!match) {
+                // Если формат неполный или неверный — возвращаем текущую валидную дату
+                updateDateUI(currentDateMs);
+                return;
+            }
+
+            const day = parseInt(match[1], 10);
+            const month = parseInt(match[2], 10);
+            const year = parseInt(match[3], 10);
+
+            const ms = Date.UTC(year, month - 1, day);
+            const checkDate = new Date(ms);
+
+            // Проверка на существование даты (например, отсекает 31.02.2020) и диапазон 1900–2100
+            const isRealDate = checkDate.getUTCFullYear() === year &&
+                               checkDate.getUTCMonth() === month - 1 &&
+                               checkDate.getUTCDate() === day;
+
+            if (isRealDate && ms >= MIN_DATE_MS && ms <= MAX_DATE_MS) {
+                updateDateUI(ms);
+            } else {
+                updateDateUI(currentDateMs);
+            }
+        }
+
         function onSliderDateChange() {
             const days = parseInt(document.getElementById('date-slider').value, 10);
             updateDateUI(days * MS_PER_DAY);
-        }
-
-        function onPickerDateChange() {
-            const val = document.getElementById('date-picker').value;
-            if (!val) return;
-            const parts = val.split('-');
-            const ms = Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-            updateDateUI(ms);
         }
 
         function setTodayDate() {
@@ -811,6 +1027,7 @@
         }
 
         // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
+                // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
         function openInfoCard(body) {
             selectedSingleObj = body;
             document.getElementById('info-title').innerText = body.name;
@@ -818,11 +1035,13 @@
             document.getElementById('info-fact').innerText = body.fact;
             document.getElementById('info-topic-name').innerText = body.topic_name;
 
+            // Иллюстрация (визуальное превью + кольцо для Сатурна)
             const preview = document.getElementById('info-preview');
             const size = Math.min(58, Math.max(24, body.visual_radius * 3.5));
             preview.style.width = `${size}px`;
             preview.style.height = `${size}px`;
             preview.style.backgroundColor = body.color;
+            preview.classList.toggle('with-ring', Boolean(body.has_ring));
 
             if (body.topic_unlocked) {
                 document.getElementById('topic-unlocked-area').classList.remove('hidden');
@@ -935,6 +1154,23 @@
             updateComparisonView();
         }
 
+        // Словарь названий в родительном падеже (кого? чего?)
+        const genitiveNames = {
+            'Солнце': 'Солнца',
+            'Меркурий': 'Меркурия',
+            'Венера': 'Венеры',
+            'Земля': 'Земли',
+            'Марс': 'Марса',
+            'Юпитер': 'Юпитера',
+            'Сатурн': 'Сатурна',
+            'Уран': 'Урана',
+            'Нептун': 'Нептуна'
+        };
+
+        function getGenitiveName(name) {
+            return genitiveNames[name] || name;
+        }
+
         function updateComparisonView() {
             if (compareSelection.length < 2) return;
             const [obj1, obj2] = compareSelection;
@@ -954,6 +1190,7 @@
             document.getElementById('cmp-per-1').innerText = obj1.period_text;
             document.getElementById('cmp-per-2').innerText = obj2.period_text;
 
+            // 1. Визуализация размеров в едином масштабе (+ кольцо для Сатурна)
             const maxDiam = Math.max(obj1.diameter_km, obj2.diameter_km);
             const maxCirclePx = 70;
             const size1 = Math.max(4, (obj1.diameter_km / maxDiam) * maxCirclePx);
@@ -963,37 +1200,49 @@
             c1.style.width = `${size1}px`;
             c1.style.height = `${size1}px`;
             c1.style.backgroundColor = obj1.color;
+            c1.classList.toggle('with-ring', Boolean(obj1.has_ring));
             document.getElementById('cmp-circle-label-1').innerText = obj1.name;
 
             const c2 = document.getElementById('cmp-circle-2');
             c2.style.width = `${size2}px`;
             c2.style.height = `${size2}px`;
             c2.style.backgroundColor = obj2.color;
+            c2.classList.toggle('with-ring', Boolean(obj2.has_ring));
             document.getElementById('cmp-circle-label-2').innerText = obj2.name;
 
+            // 2. Соотношения размеров и масс (второе название в родительном падеже)
             let sizeRatioText = '';
             if (obj1.diameter_km >= obj2.diameter_km) {
                 const r = (obj1.diameter_km / obj2.diameter_km).toFixed(1);
-                sizeRatioText = `• <b>${obj1.name}</b> больше <b>${obj2.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+                sizeRatioText = `• <b>${obj1.name}</b> больше <b>${getGenitiveName(obj2.name)}</b> по диаметру в <b>${r}</b> раз(а).`;
             } else {
                 const r = (obj2.diameter_km / obj1.diameter_km).toFixed(1);
-                sizeRatioText = `• <b>${obj2.name}</b> больше <b>${obj1.name}</b> по диаметру в <b>${r}</b> раз(а).`;
+                sizeRatioText = `• <b>${obj2.name}</b> больше <b>${getGenitiveName(obj1.name)}</b> по диаметру в <b>${r}</b> раз(а).`;
             }
 
             let massRatioText = '';
             if (obj1.mass_kg >= obj2.mass_kg) {
-                const m = Math.round(obj1.mass_kg / obj2.mass_kg);
-                massRatioText = `• <b>${obj1.name}</b> тяжелее <b>${obj2.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+                const m = Number((obj1.mass_kg / obj2.mass_kg).toFixed(1));
+                massRatioText = `• <b>${obj1.name}</b> тяжелее <b>${getGenitiveName(obj2.name)}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             } else {
-                const m = Math.round(obj2.mass_kg / obj1.mass_kg);
-                massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${obj1.name}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
+                const m = Number((obj2.mass_kg / obj1.mass_kg).toFixed(1));
+                massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${getGenitiveName(obj1.name)}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             }
 
+            // 3. Текущее расстояние между объектами на выбранную дату (перевод в млрд км при >= 1000 млн км)
             updatePlanetPositions();
             const distAu = Math.hypot(obj1.auX - obj2.auX, obj1.auY - obj2.auY);
             const distMillionKm = (distAu * AU_IN_KM) / 1e6;
 
-            const distText = `• Расстояние на выбранную дату: <b>${distAu.toFixed(3)} а.е.</b> (${distMillionKm.toFixed(1)} млн км).`;
+            let formattedKmText = '';
+            if (distMillionKm >= 1000) {
+                const distBillionKm = distMillionKm / 1000;
+                formattedKmText = `${distBillionKm.toFixed(2)} млрд км`;
+            } else {
+                formattedKmText = `${distMillionKm.toFixed(1)} млн км`;
+            }
+
+            const distText = `• Расстояние на выбранную дату: <b>${distAu.toFixed(3)} а.е.</b> (${formattedKmText}).`;
 
             document.getElementById('cmp-ratios').innerHTML = `${sizeRatioText}<br>${massRatioText}<br>${distText}`;
         }
@@ -1019,7 +1268,11 @@
             if (!isSolarSystemActive) return;
             const clicked = getObjectAtCoords(e.clientX, e.clientY);
             if (!clicked) {
-                if (!isCompareMode) closeInfoCard();
+                if (isCompareMode) {
+                    closeComparePanel();
+                } else {
+                    closeInfoCard();
+                }
                 return;
             }
             if (isCompareMode) {

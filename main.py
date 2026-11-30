@@ -47,13 +47,11 @@ class Api:
     def logout(self):
         self._user_id = None
         self._login = None
-
         return {"status": "success"}
 
     def get_current_user(self):
         if self._user_id is None:
             return {"status": "error", "message": "Не выполнен вход"}
-
         else:
             return {"status": "success", "login": self._login}
 
@@ -247,6 +245,12 @@ def start_server():
 
 
 if __name__ == '__main__':
+    conn = get_connection()
+    try:
+        init_db(conn)
+    finally:
+        conn.close()
+
     server_thread = threading.Thread(target=start_server, daemon=True)
     server_thread.start()
 
