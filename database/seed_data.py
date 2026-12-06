@@ -120,32 +120,37 @@ CELESTIAL_OBJECTS_DATA = [
     },
 ]
 
-ACHIEVEMENTS_DATA: list[dict[str, str]] = [
+ACHIEVEMENTS_DATA: list[dict[str, int | str]] = [
     {
+        "id": 1,
         "code": "first_contact",
         "title": "Первый контакт",
         "description": "Успешно пройти первый тест.",
         "icon_path": "static/images/achievements/first_contact.jpeg",
     },
     {
+        "id": 2,
         "code": "overmind",
         "title": "Сверхразум",
         "description": "Пять раз подряд провалить тест по одной и той же теме.",
         "icon_path": "static/images/achievements/overmind.jpeg",
     },
     {
+        "id": 3,
         "code": "flawless_victory",
         "title": "Без единой ошибки",
         "description": "Пройти тест по любой теме на 5 из 5 с первой попытки.",
         "icon_path": "static/images/achievements/flawless_victory.jpeg",
     },
     {
+        "id": 4,
         "code": "lord_of_orbits",
         "title": "Властелин орбит",
         "description": "Собрать все карточки блока «Солнечная система».",
         "icon_path": "static/images/achievements/lord_of_orbits.jpeg",
     },
     {
+        "id": 5,
         "code": "per_aspera_ad_astra",
         "title": "Сквозь тернии к звёздам",
         "description": "Пройти тесты по всем темам (собрать все карточки) и получить остальные четыре достижения.",
