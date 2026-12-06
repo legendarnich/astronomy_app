@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS topics(                              --Таблица
     block_id        INTEGER NOT NULL,
     title           TEXT    NOT NULL UNIQUE,
     text_content    TEXT    NOT NULL,
+    card_summary    TEXT    NOT NULL,
     image_path      TEXT    NOT NULL,
     order_num       INTEGER NOT NULL CHECK(order_num > 0),
 
@@ -30,13 +31,14 @@ CREATE TABLE IF NOT EXISTS celestial_objects(                   --Таблица
     topic_id                    INTEGER NOT NULL,
     name                        TEXT    NOT NULL UNIQUE,
     object_type                 TEXT    NOT NULL CHECK(object_type IN ('star', 'planet')),
+    color                       TEXT NOT NULL,
     diameter_km                 REAL    NOT NULL CHECK(diameter_km > 0),
     mass_kg                     REAL    NOT NULL CHECK(mass_kg > 0),
     semi_major_axis_au          REAL    NOT NULL,           -- Большая полуось орбиты в а.е.
     orbital_period_days         REAL,                       -- Орбитальный период в днях
     mean_longitude_j2000_deg    REAL,                       -- средняя долгота планеты 1-го января 2000г. в 12:00, в градусах
-    short_info                  TEXT    NOT NULL,
-    image_path                  TEXT    NOT NULL,
+    features                    TEXT    NOT NULL,
+    fact                        TEXT NOT NULL,
 
     FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE RESTRICT,
     CHECK (
