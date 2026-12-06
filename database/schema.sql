@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS celestial_objects(                   --Таблица
          (object_type = 'star' AND mean_longitude_j2000_deg IS NULL)                -- У Солнца нет долготы
          OR
          (object_type = 'planet' AND mean_longitude_j2000_deg IS NOT NULL           -- У планет долгота не NULL
-                                 AND mean_longitude_j2000_deg BETWEEN 0 AND 360)    -- и значения от 0 до 360
+                                 AND (mean_longitude_j2000_deg >= 0 AND mean_longitude_j2000_deg < 360))    -- и значения от 0 до 360
     )
 );
 
