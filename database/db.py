@@ -38,7 +38,7 @@ def seed_db(conn):
 
         conn.executemany(
             "INSERT INTO topics (id, block_id, title, text_content, card_summary, image_path, order_num) " 
-            "VALUES (:id, :block_id, :title, :text_content, :card_summary :image_path, :order_num)",
+            "VALUES (:id, :block_id, :title, :text_content, :card_summary, :image_path, :order_num)",
             TOPICS_DATA
         )
 
