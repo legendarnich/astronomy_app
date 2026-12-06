@@ -10,7 +10,7 @@ CELESTIAL_OBJECTS_DATA = [
         "mass_kg": 1.9885e30,
         "semi_major_axis_au": 0.0,
         "orbital_period_days": None,
-        "mean_longitude_j2000_deg": 0.0,
+        "mean_longitude_j2000_deg": None,
         "features": "Звезда класса G2V, источник энергии для всей системы.",
         "fact": "На Солнце приходится 99,86% всей массы Солнечной системы.",
     },
@@ -1132,7 +1132,7 @@ QUESTIONS_DATA: list[dict[str, int | str]] = [
         "option_a": "Они распадаются на чистый водород",
         "option_b": "Они превращаются в кристаллы алмаза",
         "option_c": "Электроны вдавливаются в протоны, образуя плотно упакованные нейтроны",
-        "correct_option": "с",
+        "correct_option": "c",
     },
     {
         "topic_id": 9,
