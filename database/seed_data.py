@@ -9,7 +9,7 @@ CELESTIAL_OBJECTS_DATA = [
         "diameter_km": 1392700.0,
         "mass_kg": 1.9885e30,
         "semi_major_axis_au": 0.0,
-        "orbital_period_days": "~230 млн лет (вокруг центра Галактики)",
+        "orbital_period_days": None,
         "mean_longitude_j2000_deg": 0.0,
         "features": "Звезда класса G2V, источник энергии для всей системы.",
         "fact": "На Солнце приходится 99,86% всей массы Солнечной системы.",
