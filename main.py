@@ -11,7 +11,8 @@ from database.repositories import (
     get_user_total_xp,
     get_all_achievements,
     get_user_achievement_codes,
-    get_topic_by_id
+    get_topic_by_id,
+    get_topics_cards
 )
 
 app = Bottle()
@@ -127,6 +128,38 @@ class Api:
         finally:
             conn.close()
 
+    def get_user_cards_collection(self):
+        """Возвращает все коллекционные карточки для альбома в профиле."""
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+
+        conn = get_connection()
+        try:
+            blocks = {b["id"]: b for b in get_all_blocks(conn)}
+            topics_cards = get_topics_cards(conn)
+            completed_ids = get_completed_topic_ids(conn, self._user_id)
+
+            # Сортируем по порядку блоков, а внутри — по порядку тем
+            topics_cards.sort(key=lambda t: (blocks[t["block_id"]]["order_num"], t["order_num"]))
+
+            result = []
+            for t in topics_cards:
+                block = blocks[t["block_id"]]
+                unlocked = t["id"] in completed_ids
+                result.append({
+                    "id": t["id"],
+                    "title": t["title"],
+                    "block_name": block["name"],
+                    "rarity": block["rarity"],
+                    "card_summary": t["card_summary"],
+                    "image_path": t["image_path"],
+                    "unlocked": unlocked
+                })
+
+            return {"status": "success", "cards": result}
+        finally:
+            conn.close()
+
     def get_topic_theory(self, topic_id):
         """Отдаёт текст и иллюстрацию темы для экрана «Теория». Проверяет, что
         тема открыта у текущего пользователя - закрытую тему прочитать нельзя
@@ -161,6 +194,44 @@ class Api:
                 "image_path": topic["image_path"],
             }
 
+        finally:
+            conn.close()
+
+    def get_block_topics(self, block_name):
+        """Возвращает список тем указанного блока со статусами доступности и прохождения."""
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+
+        conn = get_connection()
+        try:
+            blocks = get_all_blocks(conn)
+            target_block = next((b for b in blocks if b["name"] == block_name), None)
+            if not target_block:
+                return {"status": "error", "message": "Раздел пока находится в разработке"}
+
+            all_topics = get_all_topics(conn)
+            completed_ids = get_completed_topic_ids(conn, self._user_id)
+
+            block_topics = [t for t in all_topics if t["block_id"] == target_block["id"]]
+            block_topics.sort(key=lambda x: x["order_num"])
+
+            result = []
+            for t in block_topics:
+                unlocked, reason = is_topic_unlocked(t["id"], all_topics, blocks, completed_ids)
+                result.append({
+                    "id": t["id"],
+                    "title": t["title"],
+                    "order_num": t["order_num"],
+                    "unlocked": unlocked,
+                    "completed": t["id"] in completed_ids,
+                    "unlock_hint": "" if unlocked else reason
+                })
+
+            return {
+                "status": "success",
+                "block_name": target_block["name"],
+                "topics": result
+            }
         finally:
             conn.close()
 
@@ -257,6 +328,7 @@ class Api:
                     "period_text": period_text,
                     "features": row["features"],
                     "fact": row["fact"],
+                    "topic_id": row["topic_id"],
                     "topic_name": row["topic_name"],
                     "topic_unlocked": unlocked,
                     "unlock_hint": hint,

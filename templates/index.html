@@ -652,6 +652,324 @@
             line-height: 1.25;
         }
 
+        /* --- ОКНО СПИСКА ТЕМ БЛОКА (2 СТОЛБЦА) --- */
+        #block-topics-screen {
+            width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px 34px;
+        }
+
+        .topics-columns-header {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #7aa7ff;
+            margin-bottom: 10px;
+            padding: 0 4px;
+            text-align: left;
+        }
+
+        .topics-two-cols-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .topic-action-btn {
+            margin-bottom: 0;
+            padding: 13px 14px;
+            background: rgba(30, 45, 85, 0.65);
+            border: 1px solid rgba(100, 150, 255, 0.35);
+            font-size: 13.5px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .topic-action-btn:hover:not(:disabled) {
+            background: rgba(50, 75, 140, 0.85);
+            border-color: #7aa7ff;
+        }
+
+        .topic-action-btn.test-btn {
+            justify-content: center;
+            text-align: center;
+            background: rgba(45, 35, 85, 0.65);
+            border-color: rgba(145, 115, 255, 0.4);
+        }
+
+        .topic-action-btn.test-btn:hover:not(:disabled) {
+            background: rgba(70, 55, 130, 0.85);
+            border-color: #b197fc;
+        }
+
+        .topic-action-btn.completed {
+            border-color: rgba(81, 207, 102, 0.55);
+        }
+
+        .topic-action-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: rgba(15, 20, 35, 0.5);
+            border-color: rgba(100, 150, 255, 0.15);
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* --- ОКНО ТЕОРИИ --- */
+        #theory-screen {
+            width: 740px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 34px;
+            text-align: left;
+        }
+
+        .theory-scroll-area {
+            overflow-y: auto;
+            padding-right: 8px;
+            margin: 14px 0 18px 0;
+            max-height: 55vh;
+        }
+
+        .theory-image {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            margin-bottom: 14px;
+        }
+
+        .theory-text {
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #dce6ff;
+            white-space: pre-line;
+        }
+
+        .theory-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* --- ОКНО ТЕСТИРОВАНИЯ --- */
+        #test-screen {
+            width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px 34px;
+            text-align: left;
+        }
+
+        .question-card {
+            background: rgba(5, 10, 25, 0.75);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-bottom: 14px;
+        }
+
+        .question-title {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            background: rgba(20, 30, 60, 0.6);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            cursor: pointer;
+            font-size: 13.5px;
+            color: #d4e0fc;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .option-label:hover {
+            background: rgba(35, 55, 105, 0.8);
+            border-color: #7aa7ff;
+        }
+
+        .option-label input[type="radio"] {
+            accent-color: #4d88ff;
+            cursor: pointer;
+        }
+
+        .test-result-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(15, 25, 55, 0.8);
+            border: 1px solid rgba(110, 165, 255, 0.4);
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        /* --- ОКНО КОЛЛЕКЦИОННЫХ КАРТОЧЕК --- */
+        #cards-screen {
+            width: 1020px;
+            padding: 20px 28px;
+        }
+
+        #cards-screen h1 {
+            font-size: 23px;
+            margin-bottom: 4px;
+        }
+
+        #cards-screen p.subtitle {
+            margin-bottom: 12px;
+        }
+
+        /* Вкладки переключения блоков (страниц) */
+        .cards-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-tab-btn {
+            width: auto;
+            padding: 8px 18px;
+            margin: 0;
+            background: rgba(25, 38, 75, 0.7);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            font-size: 13px;
+            color: #b8c8ee;
+        }
+
+        .card-tab-btn:hover {
+            background: rgba(45, 68, 125, 0.85);
+            border-color: #7aa7ff;
+        }
+
+        .card-tab-btn.active {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            border-color: #9ec5ff;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(77, 136, 255, 0.5);
+        }
+
+        /* Сетка: 3 карточки сверху, 2 по центру снизу */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            text-align: left;
+        }
+
+        .collectible-card {
+            grid-column: span 2;
+            background: rgba(12, 18, 40, 0.88);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid rgba(100, 150, 255, 0.3);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        /* Центрируем 4-ю и 5-ю карточки во втором ряду */
+        .collectible-card:nth-child(4) {
+            grid-column: 2 / span 2;
+        }
+
+        .collectible-card:nth-child(5) {
+            grid-column: 4 / span 2;
+        }
+
+        .collectible-card:hover:not(.locked) {
+            transform: translateY(-2px);
+        }
+
+        /* Редкость рамок для открытых карточек */
+        .collectible-card.rarity-bronze:not(.locked) {
+            border-color: #cd7f32;
+            box-shadow: 0 4px 14px rgba(205, 127, 50, 0.25);
+        }
+
+        .collectible-card.rarity-silver:not(.locked) {
+            border-color: #c0c0c0;
+            box-shadow: 0 4px 14px rgba(192, 192, 192, 0.25);
+        }
+
+        .collectible-card.rarity-gold:not(.locked) {
+            border-color: #ffd700;
+            box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Закрытая карточка */
+        .collectible-card.locked {
+            background: rgba(8, 12, 26, 0.65);
+            border-color: rgba(100, 150, 255, 0.15);
+            opacity: 0.65;
+        }
+
+        .card-img-box {
+            width: 100%;
+            height: 86px;
+            background: rgba(5, 8, 20, 0.95);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .collectible-card.locked .card-img-box img {
+            filter: grayscale(100%) brightness(0.25) blur(3px);
+        }
+
+        .card-lock-overlay {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .card-body {
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .card-summary {
+            font-size: 11px;
+            line-height: 1.32;
+            color: #c8d6f5;
+        }
+
     </style>
 </head>
 <body>
@@ -697,14 +1015,68 @@
         <h1>Дерево знаний</h1>
         <p class="subtitle">Выберите раздел для изучения</p>
         <div class="menu-grid">
-            <button class="menu-btn" onclick="handleTreeCategory('Солнечная система')">Солнечная система</button>
-            <button class="menu-btn" onclick="handleTreeCategory('Экстремальные объекты')">Экстремальные объекты</button>
-            <button class="menu-btn" onclick="handleTreeCategory('Космология')">Космология</button>
+            <button class="menu-btn" onclick="openBlockTopics('Солнечная система')">Солнечная система</button>
+            <button class="menu-btn" onclick="openBlockTopics('Экстремальные объекты')">Экстремальные объекты</button>
+            <button class="menu-btn" style="opacity: 0.55;" onclick="alert('Раздел «Космология» пока находится в разработке!')">Космология (скоро)</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
+    <!-- ОКНО ТЕМ И ТЕСТОВ ВЫБРАННОГО БЛОКА (2 СТОЛБЦА) -->
+    <div id="block-topics-screen" class="container hidden">
+        <h1 id="block-topics-title">Солнечная система</h1>
+        <p class="subtitle">Изучите теорию и пройдите тест, чтобы открыть следующую тему</p>
+
+        <div class="topics-columns-header">
+            <span>Теория (материалы)</span>
+            <span style="text-align: center;">Проверка знаний</span>
+        </div>
+
+        <div id="topics-two-cols-grid" class="topics-two-cols-grid"></div>
+
+        <button class="link-btn" style="margin-top: 22px;" onclick="switchScreen('tree-screen')">← К выбору раздела</button>
+    </div>
+
+    <!-- ОКНО ТЕОРИИ -->
+    <div id="theory-screen" class="container hidden">
+        <h1 id="theory-title" style="font-size: 22px;">Название темы</h1>
+        <div class="theory-scroll-area">
+            <img id="theory-image" class="theory-image hidden" src="" alt="Иллюстрация темы" onerror="this.classList.add('hidden')">
+            <div id="theory-text" class="theory-text"></div>
+        </div>
+        <div class="theory-footer">
+            <button class="link-btn" style="width: auto; margin: 0;" onclick="returnFromTheory()">← Назад</button>
+            <button class="ctrl-btn" style="padding: 11px 20px;" onclick="openTestFromTheory()">Перейти к тесту →</button>
+        </div>
+    </div>
+
+    <!-- ОКНО ТЕСТИРОВАНИЯ -->
+    <div id="test-screen" class="container hidden">
+        <h1 id="test-title" style="font-size: 22px; margin-bottom: 4px;">Тест по теме</h1>
+        <p id="test-subtitle" class="subtitle" style="margin-bottom: 16px;">Ответьте на 5 вопросов</p>
+
+        <div id="test-questions-container"></div>
+        <div id="test-result-container" class="hidden"></div>
+
+        <div id="test-actions" style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+            <button class="link-btn" style="width: auto; margin: 0;" onclick="returnFromTest()">← Прервать тест</button>
+            <button id="submit-test-btn" class="ctrl-btn" style="padding: 11px 22px;" onclick="submitCurrentTest()">Завершить тест</button>
+        </div>
+    </div>
+
     <!-- ОКНО ПРОФИЛЬ -->
+
+    <!-- ОКНО КОЛЛЕКЦИОННЫХ КАРТОЧЕК -->
+    <div id="cards-screen" class="container hidden">
+        <h1>Коллекционные карточки</h1>
+        <p id="cards-subtitle" class="subtitle">Собрано карточек: 0 из 10</p>
+
+        <div id="cards-tabs" class="cards-tabs"></div>
+        <div id="cards-grid" class="cards-grid"></div>
+
+        <button class="link-btn" style="margin-top: 14px;" onclick="openProfile()">← Вернуться в профиль</button>
+    </div>
+
     <div id="profile-screen" class="container hidden">
         <h1>Профиль</h1>
         <p class="subtitle">Информация о пользователе</p>
@@ -898,6 +1270,10 @@
             document.getElementById('model-screen').classList.add('hidden');
             document.getElementById('tree-screen').classList.add('hidden');
             document.getElementById('profile-screen').classList.add('hidden');
+            document.getElementById('cards-screen').classList.add('hidden');
+            document.getElementById('block-topics-screen').classList.add('hidden');
+            document.getElementById('theory-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.add('hidden');
 
             document.getElementById('login-msg').innerText = '';
             document.getElementById('reg-msg').innerText = '';
@@ -1008,8 +1384,298 @@
             switchScreen('profile-screen');
         }
 
-        function openCardsCollection() {
-            // Функционал коллекции карточек будет добавлен позже
+        let allCollectionCards = [];
+        let activeCardBlock = '';
+
+        async function openCardsCollection() {
+            const resp = await window.pywebview.api.get_user_cards_collection();
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Не удалось загрузить коллекцию карточек');
+                return;
+            }
+
+            allCollectionCards = resp.cards;
+            const totalUnlocked = allCollectionCards.filter(c => c.unlocked).length;
+            document.getElementById('cards-subtitle').innerText =
+                `Всего собрано карточек: ${totalUnlocked} из ${allCollectionCards.length}`;
+
+            // Получаем уникальный список блоков (страниц) в порядке следования
+            const blocks = [...new Set(allCollectionCards.map(c => c.block_name))];
+            if (blocks.length > 0) {
+                activeCardBlock = blocks[0];
+            }
+
+            renderCardsTabs(blocks);
+            renderCardsPage(activeCardBlock);
+            switchScreen('cards-screen');
+        }
+
+        function renderCardsTabs(blocks) {
+            const tabsEl = document.getElementById('cards-tabs');
+            tabsEl.innerHTML = '';
+
+            blocks.forEach((blockName, index) => {
+                const blockCards = allCollectionCards.filter(c => c.block_name === blockName);
+                const unlockedInBlock = blockCards.filter(c => c.unlocked).length;
+
+                const btn = document.createElement('button');
+                btn.className = `card-tab-btn ${blockName === activeCardBlock ? 'active' : ''}`;
+                btn.innerText = `Страница ${index + 1}: ${blockName} (${unlockedInBlock}/${blockCards.length})`;
+                btn.onclick = () => {
+                    activeCardBlock = blockName;
+                    renderCardsTabs(blocks);
+                    renderCardsPage(blockName);
+                };
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        function renderCardsPage(blockName) {
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            const pageCards = allCollectionCards.filter(c => c.block_name === blockName);
+
+            pageCards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `collectible-card rarity-${card.rarity} ${card.unlocked ? '' : 'locked'}`;
+
+                if (card.unlocked) {
+                    cardEl.innerHTML = `
+                        <div class="card-img-box">
+                            <img src="${card.image_path}" alt="${card.title}" onerror="this.style.display='none'">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-summary">${card.card_summary}</div>
+                        </div>
+                    `;
+                } else {
+                    cardEl.innerHTML = `
+                        <div class="card-img-box">
+                            <img src="${card.image_path}" alt="Закрыто" onerror="this.style.display='none'">
+                            <div class="card-lock-overlay">🔒</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-summary" style="color: #8a99c0;">
+                                Пройдите тест по этой теме в «Дереве знаний», чтобы открыть карточку.
+                            </div>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(cardEl);
+            });
+        }
+
+                // --- ДЕРЕВО ЗНАНИЙ: СПИСОК ТЕМ, ТЕОРИЯ И ТЕСТЫ ---
+        let currentBlockName = '';
+        let currentTopicId = null;
+        let currentTopicTitle = '';
+        let previousScreenBeforeTheory = 'block-topics-screen';
+        let currentTestQuestions = [];
+
+        async function openBlockTopics(blockName) {
+            currentBlockName = blockName;
+            const resp = await window.pywebview.api.get_block_topics(blockName);
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Не удалось загрузить темы раздела');
+                return;
+            }
+
+            document.getElementById('block-topics-title').innerText = resp.block_name;
+            const grid = document.getElementById('topics-two-cols-grid');
+            grid.innerHTML = '';
+
+            resp.topics.forEach((topic, idx) => {
+                // 1-й столбец: Кнопка теории
+                const theoryBtn = document.createElement('button');
+                theoryBtn.className = `topic-action-btn ${topic.completed ? 'completed' : ''}`;
+                theoryBtn.disabled = !topic.unlocked;
+                theoryBtn.title = topic.unlocked ? 'Читать теорию' : topic.unlock_hint;
+                theoryBtn.innerHTML = `
+                    <span>${idx + 1}. ${topic.title}</span>
+                    <span>${topic.completed ? '✅' : (topic.unlocked ? '📖' : '🔒')}</span>
+                `;
+                theoryBtn.onclick = () => openTheoryScreen(topic.id, topic.title, 'block-topics-screen');
+                grid.appendChild(theoryBtn);
+
+                // 2-й столбец: Кнопка теста
+                const testBtn = document.createElement('button');
+                testBtn.className = `topic-action-btn test-btn ${topic.completed ? 'completed' : ''}`;
+                testBtn.disabled = !topic.unlocked;
+                testBtn.title = topic.unlocked ? 'Пройти тест' : topic.unlock_hint;
+                testBtn.innerText = topic.completed ? 'Пройти тест заново' : 'Пройти тест (5 вопр.)';
+                testBtn.onclick = () => openTestScreen(topic.id, topic.title);
+                grid.appendChild(testBtn);
+            });
+
+            switchScreen('block-topics-screen');
+        }
+
+        async function openTheoryScreen(topicId, topicTitle, returnTo = 'block-topics-screen') {
+            previousScreenBeforeTheory = returnTo;
+            const resp = await window.pywebview.api.get_topic_theory(topicId);
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Тема недоступна');
+                return;
+            }
+
+            currentTopicId = resp.topic_id;
+            currentTopicTitle = resp.title;
+
+            document.getElementById('theory-title').innerText = resp.title;
+            document.getElementById('theory-text').innerText = resp.text_content;
+
+            const imgEl = document.getElementById('theory-image');
+            if (resp.image_path) {
+                imgEl.src = resp.image_path;
+                imgEl.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+            }
+
+            document.querySelector('.theory-scroll-area').scrollTop = 0;
+            switchScreen('theory-screen');
+        }
+
+        function returnFromTheory() {
+            if (previousScreenBeforeTheory === 'block-topics-screen' && currentBlockName) {
+                openBlockTopics(currentBlockName);
+            } else {
+                switchScreen(previousScreenBeforeTheory);
+            }
+        }
+
+        function openTestFromTheory() {
+            if (currentTopicId) {
+                openTestScreen(currentTopicId, currentTopicTitle);
+            }
+        }
+
+        async function openTestScreen(topicId, topicTitle) {
+            const resp = await window.pywebview.api.start_test(topicId);
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Не удалось запустить тест');
+                return;
+            }
+
+            currentTopicId = topicId;
+            currentTopicTitle = topicTitle;
+            currentTestQuestions = resp.questions;
+
+            document.getElementById('test-title').innerText = `Тест: ${topicTitle}`;
+            document.getElementById('test-subtitle').innerText = `Ответьте на все ${resp.questions.length} вопросов`;
+
+            const container = document.getElementById('test-questions-container');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            document.getElementById('test-result-container').classList.add('hidden');
+            document.getElementById('test-actions').classList.remove('hidden');
+
+            resp.questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                // Берём ID вопроса из любого возможного поля или используем индекс idx
+                const qKey = q.id ?? q.question_id ?? idx;
+                // Берём текст вопроса из любого возможного поля
+                const qText = q.question_text ?? q.text ?? q.question ?? 'Вопрос без текста';
+
+                // Поддержка массива options (строк или объектов) и полей option_a / b / c
+                let opts = [];
+                if (Array.isArray(q.options)) {
+                    opts = q.options.map((item, i) => {
+                        if (typeof item === 'object' && item !== null) {
+                            return { val: item.id ?? item.key ?? item.value ?? i, text: item.text ?? item.label };
+                        }
+                        return { val: i, text: item };
+                    });
+                } else if (q.options && typeof q.options === 'object') {
+                    opts = Object.entries(q.options).map(([k, v]) => ({ val: k, text: v }));
+                } else {
+                    opts = [
+                        { val: 'a', text: q.option_a },
+                        { val: 'b', text: q.option_b },
+                        { val: 'c', text: q.option_c }
+                    ];
+                }
+
+                let optionsHtml = '';
+                opts.forEach(opt => {
+                    optionsHtml += `
+                        <label class="option-label">
+                            <input type="radio" name="q_${idx}" data-qkey="${qKey}" value="${opt.val}">
+                            <span>${opt.text}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="question-title">${idx + 1}. ${qText}</div>
+                    ${optionsHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            switchScreen('test-screen');
+        }
+
+        async function submitCurrentTest() {
+            const answers = {};
+            for (let idx = 0; idx < currentTestQuestions.length; idx++) {
+                const q = currentTestQuestions[idx];
+                const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+                if (!selected) {
+                    alert('Пожалуйста, ответьте на все вопросы перед завершением теста!');
+                    return;
+                }
+                const qKey = q.id ?? q.question_id ?? idx;
+                answers[qKey] = /^\d+$/.test(selected.value) ? Number(selected.value) : selected.value;
+            }
+
+            const resp = await window.pywebview.api.submit_test(answers);
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Ошибка при проверке теста');
+                return;
+            }
+
+            document.getElementById('test-questions-container').classList.add('hidden');
+            document.getElementById('test-actions').classList.add('hidden');
+
+            const resBox = document.getElementById('test-result-container');
+            resBox.classList.remove('hidden');
+
+            const passed = resp.is_passed ?? resp.passed;
+            const correct = resp.correct_count ?? 0;
+            const total = resp.total_count ?? currentTestQuestions.length;
+
+            resBox.innerHTML = `
+                <div class="test-result-box">
+                    <h2 style="color: ${passed ? '#51cf66' : '#ff6b6b'}; margin-bottom: 10px;">
+                        ${passed ? '🎉 Тест успешно пройден!' : '❌ Тест не пройден'}
+                    </h2>
+                    <p style="font-size: 15px; margin-bottom: 16px;">
+                        Правильных ответов: <strong>${correct} из ${total}</strong>
+                    </p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        ${!passed ? `<button class="ctrl-btn" onclick="openTestScreen(${currentTopicId}, '${currentTopicTitle.replace(/'/g, "\\'")}')">Попробовать снова</button>` : ''}
+                        <button class="ctrl-btn" onclick="returnFromTest()">Вернуться к темам</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function returnFromTest() {
+            if (currentBlockName) {
+                openBlockTopics(currentBlockName);
+            } else if (previousScreenBeforeTheory === 'model-screen') {
+                openSolarSystem();
+            } else {
+                switchScreen('tree-screen');
+            }
         }
 
         async function openSolarSystem() {
@@ -1182,9 +1848,9 @@
             document.getElementById('object-info-card').classList.add('hidden');
         }
 
-        async function goToTopic() {
-            if (!selectedSingleObj) return;
-            alert(`Переход к теме «${selectedSingleObj.topic_name}» (раздел «Дерево знаний» будет подключен на следующем этапе).`);
+        function goToTopic() {
+            if (!selectedSingleObj || !selectedSingleObj.topic_id) return;
+            openTheoryScreen(selectedSingleObj.topic_id, selectedSingleObj.topic_name, 'model-screen');
         }
 
         // --- РЕЖИМ СРАВНЕНИЯ ДВУХ ОБЪЕКТОВ ---
