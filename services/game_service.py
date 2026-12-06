@@ -11,6 +11,10 @@ from database.repositories import (
     get_user_total_xp,
     add_test_attempt,
     add_user_card,
+    get_all_achievements,
+    get_user_achievement_codes,
+    get_topic_test_attempts,
+    add_user_achievement,
 )
 
 MAX_LEVEL = 10
@@ -270,9 +274,7 @@ def finish_test(conn, user_id: int, topic_id: int,
     # XP отдельно нигде не хранится, он считается по карточкам. Поэтому нет новой карточки - нет и XP
     xp_gained = get_topic_xp_reward(conn, topic_id) if card_awarded else 0
 
-    # Сюда подключится проверка достижений (задача тимлида):
-    # new_achievements = check_achievements(conn, user_id, topic_id)
-    new_achievements: list[dict[str, Any]] = []
+    new_achievements = check_achievements(conn, user_id, topic_id)
 
     progress = get_level_progress(xp_before + xp_gained)
     return {
@@ -285,3 +287,69 @@ def finish_test(conn, user_id: int, topic_id: int,
         "progress": progress,
         "new_achievements": new_achievements,
     }
+
+
+    # 10. Проверка достижений
+def check_achievements(conn, user_id: int, topic_id: int) -> list[dict[str, Any]]:
+    """Проверяет условия всех 5 особых достижений после попытки теста,
+    выдаёт новые в рамках транзакции и возвращает список только что полученных."""
+    achievements_by_code = {a["code"]: a for a in get_all_achievements(conn)}
+    unlocked_codes = get_user_achievement_codes(conn, user_id)
+
+    topic_attempts = get_topic_test_attempts(conn, user_id, topic_id)
+    if not topic_attempts:
+        return []
+
+    last_attempt = topic_attempts[-1]
+    newly_unlocked: list[dict[str, Any]] = []
+
+    def award(code: str) -> None:
+        if code in unlocked_codes or code not in achievements_by_code:
+            return
+        ach = achievements_by_code[code]
+        if add_user_achievement(conn, user_id, ach["id"]):
+            unlocked_codes.add(code)
+            newly_unlocked.append(ach)
+
+    with conn:
+        # 1) «Первый контакт» — успешно пройти первый тест
+        if "first_contact" not in unlocked_codes and last_attempt["is_passed"]:
+            award("first_contact")
+
+        # 2) «Сверхразум» — 5 раз подряд провалить тест по одной и той же теме
+        if "overmind" not in unlocked_codes and len(topic_attempts) >= 5:
+            if all(not a["is_passed"] for a in topic_attempts[-5:]):
+                award("overmind")
+
+        # 3) «Без единой ошибки» — пройти тест по любой теме на 5 из 5 с первой попытки
+        if (
+                "flawless_victory" not in unlocked_codes
+                and len(topic_attempts) == 1
+                and last_attempt["is_passed"]
+                and last_attempt["correct_count"] == last_attempt["total_count"]):
+                award("flawless_victory")
+
+        # 4) «Властелин орбит» — собрать все карточки блока «Солнечная система»
+        if "lord_of_orbits" not in unlocked_codes and last_attempt["is_passed"]:
+            solar_block = next(
+                (b for b in get_all_blocks(conn) if b["name"] == "Солнечная система"),
+                None,
+            )
+            if solar_block:
+                completed_ids = get_completed_topic_ids(conn, user_id)
+                solar_topic_ids = {
+                    t["id"] for t in get_all_topics(conn) if t["block_id"] == solar_block["id"]
+                }
+                if solar_topic_ids and solar_topic_ids.issubset(completed_ids):
+                    award("lord_of_orbits")
+
+        # 5) «Сквозь тернии к звёздам» — пройти все темы и получить остальные 4 достижения
+        if "per_aspera_ad_astra" not in unlocked_codes:
+            other_four = {"first_contact", "overmind", "flawless_victory", "lord_of_orbits"}
+            if other_four.issubset(unlocked_codes):
+                all_topic_ids = {t["id"] for t in get_all_topics(conn)}
+                completed_ids = get_completed_topic_ids(conn, user_id)
+                if all_topic_ids and all_topic_ids.issubset(completed_ids):
+                    award("per_aspera_ad_astra")
+
+    return newly_unlocked

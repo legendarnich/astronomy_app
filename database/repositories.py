@@ -89,13 +89,50 @@ def add_user_card(conn, user_id, topic_id):
     )
     return cur.rowcount == 1
 
+# ---------- Достижения ----------
+
+def get_all_achievements(conn):  # Справочник всех достижений
+    rows = conn.execute(
+        "SELECT id, code, title, description, icon_path FROM achievements"
+    ).fetchall()
+    return [dict(r) for r in rows]
 
 
+def get_user_achievement_codes(conn, user_id):  # Множество кодов полученных достижений
+    rows = conn.execute(
+        "SELECT a.code FROM user_achievements ua "
+        "JOIN achievements a ON a.id = ua.achievement_id "
+        "WHERE ua.user_id = ?",
+        (user_id,),
+    ).fetchall()
+    return {r["code"] for r in rows}
 
 
+def get_topic_test_attempts(conn, user_id, topic_id):  # Попытки пользователя по теме (от старых к новым)
+    rows = conn.execute(
+        "SELECT id, correct_count, total_count, is_passed "
+        "FROM test_attempts WHERE user_id = ? AND topic_id = ? ORDER BY id ASC",
+        (user_id, topic_id),
+    ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "correct_count": r["correct_count"],
+            "total_count": r["total_count"],
+            "is_passed": bool(r["is_passed"]),
+        }
+        for r in rows
+    ]
 
 
+def add_user_achievement(conn, user_id, achievement_id):
+    """Пытается выдать достижение. Возвращает True, если достижение новое."""
 
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO user_achievements (user_id, achievement_id) VALUES (?, ?)",
+        (user_id, achievement_id),
+    )
+    return cur.rowcount == 1
 
 
 
