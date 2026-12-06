@@ -166,7 +166,7 @@ class Api:
                 hint = "" if unlocked else reason
 
                 result.append({
-                    "id": "sun" if is_star else str(row["id"]),
+                    "id": row["id"],
                     "name": row["name"],
                     "is_star": is_star,
                     "color": row["color"],
