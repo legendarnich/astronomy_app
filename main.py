@@ -1,4 +1,5 @@
-from database.db import get_connection, init_db
+from database.db import get_connection, init_db, seed_db
+from services.game_service import start_test, finish_test, GameError
 from services.auth_service import register_user, login_user, AuthError
 import threading
 import webview
@@ -15,10 +16,14 @@ def index():
 class Api:
 
     def __init__(self):
-        self._user_id = None
+        # Приложение рассчитано на одного человека за компьютером, поэтому
+        # данные текущей сессии храним прямо в полях объекта
+        self._user_id = None      # None = никто не вошёл
         self._login = None
+        self._active_test = None  # сюда кладём ключ ответов, пока идёт тест
 
     def register(self, login, password):
+        """Регистрация. После успеха пользователь сразу считается вошедшим."""
         conn = get_connection()
         try:
             self._user_id = register_user(conn, login, password)
@@ -29,9 +34,10 @@ class Api:
             return {"status": "error", "message": str(e)}
 
         finally:
-            conn.close()
+            conn.close()  # finally выполнится в любом случае: и после return, и после ошибки
 
     def login(self, login, password):
+        """Вход по логину и паролю. Устроен так же, как register."""
         conn = get_connection()
         try:
             self._user_id = login_user(conn, login, password)
@@ -45,8 +51,10 @@ class Api:
             conn.close()
 
     def logout(self):
+        """Выход: просто забываем всё о текущей сессии, включая незаконченный тест."""
         self._user_id = None
         self._login = None
+        self._active_test = None
         return {"status": "success"}
 
     def get_current_user(self):
@@ -54,6 +62,40 @@ class Api:
             return {"status": "error", "message": "Не выполнен вход"}
         else:
             return {"status": "success", "login": self._login}
+
+    def start_test(self, topic_id):
+        """Выдаёт фронту 5 вопросов по теме. Ключ ответов остаётся здесь."""
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+        conn = get_connection()
+        try:
+            # topic_id из JS может прийти строкой, поэтому int()
+            questions, answer_key = start_test(conn, self._user_id, int(topic_id))
+            # Запоминаем, по какой теме тест и какие ответы верные - понадобится в submit_test
+            self._active_test = {"topic_id": int(topic_id), "answer_key": answer_key}
+            return {"status": "success", "questions": questions}  # ключ не отдаём
+        except GameError as e:
+            # Тема закрыта или в ней мало вопросов - текст ошибки показываем пользователю
+            return {"status": "error", "message": str(e)}
+        finally:
+            conn.close()
+
+    def submit_test(self, answers):
+        """Принимает ответы {id вопроса: индекс варианта} и возвращает результат теста."""
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+        if self._active_test is None:
+            return {"status": "error", "message": "Нет активного теста"}
+
+        test = self._active_test
+        self._active_test = None  # тест одноразовый: повторно отправить те же ответы нельзя
+        conn = get_connection()
+        try:
+            result = finish_test(conn, self._user_id, test["topic_id"], test["answer_key"], answers)
+            # ** раскладывает словарь result в ответ: получится один плоский словарь со status
+            return {"status": "success", **result}
+        finally:
+            conn.close()
 
     def menu_action(self, section_name):
         print(f"[МЕНЮ] Нажата кнопка: {section_name}")
@@ -248,6 +290,7 @@ if __name__ == '__main__':
     conn = get_connection()
     try:
         init_db(conn)
+        seed_db(conn)
     finally:
         conn.close()
 
@@ -266,3 +309,4 @@ if __name__ == '__main__':
         background_color='#050510'
     )
     webview.start()
+
