@@ -1,11 +1,17 @@
 from database.db import get_connection, init_db, seed_db
-from database.repositories import get_completed_topic_ids, get_all_blocks, get_all_topics
 from services.game_service import start_test, finish_test, is_topic_unlocked, GameError
 from services.auth_service import register_user, login_user, AuthError
 import threading
 import webview
 from bottle import Bottle, static_file
-from database.repositories import get_completed_topic_ids, get_all_blocks, get_all_topics, get_user_total_xp
+from database.repositories import (
+    get_completed_topic_ids,
+    get_all_blocks,
+    get_all_topics,
+    get_user_total_xp,
+    get_all_achievements,
+    get_user_achievement_codes
+)
 
 app = Bottle()
 
@@ -13,6 +19,10 @@ app = Bottle()
 @app.route('/')
 def index():
     return static_file('index.html', root='./templates')
+@app.route('/static/<filepath:path>')
+def server_static(filepath):
+    return static_file(filepath, root='./static')
+
 
 
 # Радиусы планет для отрисовки на Canvas (не настоящие размеры - тут выбраны
@@ -81,18 +91,29 @@ class Api:
             return {"status": "success", "login": self._login}
 
     def get_user_profile(self):
-        """Возвращает логин, текущий уровень и опыт пользователя."""
+        """Возвращает логин, текущий уровень, опыт и список достижений пользователя."""
         if self._user_id is None:
             return {"status": "error", "message": "Не выполнен вход"}
 
         conn = get_connection()
         try:
             total_xp = get_user_total_xp(conn, self._user_id)
-
-            # Задаем порог: каждые 100 XP дают новый уровень
             xp_per_level = 100
             level = (total_xp // xp_per_level) + 1
             current_xp = total_xp % xp_per_level
+
+            all_achievements = get_all_achievements(conn)
+            unlocked_codes = get_user_achievement_codes(conn, self._user_id)
+
+            achievements_list = []
+            for ach in all_achievements:
+                achievements_list.append({
+                    "code": ach["code"],
+                    "title": ach["title"],
+                    "description": ach["description"],
+                    "icon_path": ach["icon_path"],
+                    "unlocked": ach["code"] in unlocked_codes
+                })
 
             return {
                 "status": "success",
@@ -100,7 +121,7 @@ class Api:
                 "level": level,
                 "current_xp": current_xp,
                 "max_xp": xp_per_level,
-                "total_xp": total_xp
+                "achievements": achievements_list
             }
         finally:
             conn.close()
