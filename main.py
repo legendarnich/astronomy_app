@@ -10,7 +10,8 @@ from database.repositories import (
     get_all_topics,
     get_user_total_xp,
     get_all_achievements,
-    get_user_achievement_codes
+    get_user_achievement_codes,
+    get_topic_by_id
 )
 
 app = Bottle()
@@ -123,6 +124,43 @@ class Api:
                 "max_xp": xp_per_level,
                 "achievements": achievements_list
             }
+        finally:
+            conn.close()
+
+    def get_topic_theory(self, topic_id):
+        """Отдаёт текст и иллюстрацию темы для экрана «Теория». Проверяет, что
+        тема открыта у текущего пользователя - закрытую тему прочитать нельзя
+        даже прямым запросом"""
+
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+
+        conn = get_connection()
+
+        try:
+            topic_id = int(topic_id)  # topic_id из JS может прийти строкой
+            topic = get_topic_by_id(conn, topic_id)
+            if topic is None:
+                return {"status": "error", "message": "Тема не найдена"}
+
+            unlocked, reason = is_topic_unlocked(
+                topic_id,
+                get_all_topics(conn),
+                get_all_blocks(conn),
+                get_completed_topic_ids(conn, self._user_id),
+            )
+
+            if not unlocked:
+                return {"status": "error", "message": reason}
+
+            return {
+                "status": "success",
+                "topic_id": topic["id"],
+                "title": topic["title"],
+                "text_content": topic["text_content"],
+                "image_path": topic["image_path"],
+            }
+
         finally:
             conn.close()
 
