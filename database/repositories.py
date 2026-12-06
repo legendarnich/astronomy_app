@@ -8,7 +8,6 @@ def create_user(conn, login, password_hash): # Создание пользова
 
 
 def get_user_by_login(conn, login): # Чтение данных пользователя по логину
-    get_connection()
     user = conn.execute("SELECT id, login, password_hash FROM users WHERE login = ?", (login,)).fetchone()
     return user
 

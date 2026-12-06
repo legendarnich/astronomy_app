@@ -1,8 +1,23 @@
 import math
+import random
 from typing import Any
+
+from database.repositories import (
+    get_all_blocks,
+    get_all_topics,
+    get_questions_by_topic,
+    get_completed_topic_ids,
+    get_topic_xp_reward,
+    get_user_total_xp,
+    add_test_attempt,
+    add_user_card,
+)
 
 MAX_LEVEL = 10
 MAX_XP = 2250
+
+QUESTIONS_PER_TEST = 5
+PASS_THRESHOLD = 4  # минимум верных ответов для прохождения
 
 
 # 1. Расчёт порога XP для уровня
@@ -79,19 +94,19 @@ def _sort_topics(
 
 
 def _evaluate_topic_access(
-    sorted_topics: list[dict[str, Any]],
-    index: int,
-    completed_set: set[int],
+        sorted_topics: list[dict[str, Any]],
+        index: int,
+        completed_set: set[int],
 ) -> tuple[bool, str]:
     """ Внутренняя функция: определяет доступность темы по её позиции в очереди.
     """
     topic = sorted_topics[index]
     if topic["id"] in completed_set:
         return True, "Тема уже пройдена"
-    if index == 0:                  # стартовая тема всегда доступна
+    if index == 0:  # стартовая тема всегда доступна
         return True, "Стартовая тема"
 
-    prev_topic = sorted_topics[index - 1] # если предыдущая тема открыта, то и текущая открыта
+    prev_topic = sorted_topics[index - 1]  # если предыдущая тема открыта, то и текущая открыта
     if prev_topic["id"] in completed_set:
         return True, "Тема открыта"
     return False, f"Сначала пройдите тему «{prev_topic['title']}»"
@@ -107,7 +122,7 @@ def is_topic_unlocked(
     """ Проверяет, доступна ли тема для изучения по правилам прогрессии (ФТ-3).
         Возвращает кортеж: (is_unlocked, reason).
     """
-    completed_set = set(completed_topic_ids) # убираем дубликаты
+    completed_set = set(completed_topic_ids)  # убираем дубликаты
     sorted_topics = _sort_topics(topics, blocks)
     for index, topic in enumerate(sorted_topics):
         if topic["id"] == topic_id:  # открываем запрашиваемую пользователем тему
@@ -117,27 +132,156 @@ def is_topic_unlocked(
 
 # 5. Проверка доступности всех тем для отображения на экране "Дерево знаний"
 def get_knowledge_tree_with_status(
-    topics: list[dict[str, Any]],
-    blocks: list[dict[str, Any]],
-    completed_topic_ids: set[int] | list[int],
+        topics: list[dict[str, Any]],
+        blocks: list[dict[str, Any]],
+        completed_topic_ids: set[int] | list[int],
 ) -> list[dict[str, Any]]:
     """Формирует список всех тем с флагами статуса для экрана «Дерево знаний».
     """
     completed_set = set(completed_topic_ids)
     sorted_topics = _sort_topics(topics, blocks)
 
-    result = [] # в этот список складываем карточки тем с их статусами
+    result = []  # в этот список складываем карточки тем с их статусами
     for index, topic in enumerate(sorted_topics):
-        is_completed = topic["id"] in completed_set # если id темы есть во множестве пройденных, запишется True
-        unlocked, reason = _evaluate_topic_access(sorted_topics, index, completed_set) # распаковываем кортеж в две
+        is_completed = topic["id"] in completed_set  # если id темы есть во множестве пройденных, запишется True
+        unlocked, reason = _evaluate_topic_access(sorted_topics, index, completed_set)  # распаковываем кортеж в две
         # переменные (с помощью запятой)
         lock_reason = "" if unlocked else reason
 
         topic_copy = dict(topic)  # создаем копию темы (словаря), чтобы не портить исходные данные
-        topic_copy["is_completed"] = is_completed # создание новых ключей и значений к ним для удобства фронтенда
+        topic_copy["is_completed"] = is_completed  # создание новых ключей и значений к ним для удобства фронтенда
         topic_copy["is_unlocked"] = unlocked
         topic_copy["lock_reason"] = lock_reason
         result.append(topic_copy)
 
     return result
 
+
+class GameError(Exception):
+    """Ошибка игровой логики: тема закрыта, в теме мало вопросов и т.п."""
+
+
+# 6. Генерация теста
+def generate_test(
+        questions: list[dict[str, Any]],
+        rng: random.Random | None = None,
+) -> tuple[list[dict[str, Any]], dict[int, int]]:
+    """Собирает тест из вопросов темы: 5 случайных вопросов, варианты в каждом перемешаны.
+
+    Возвращает:
+      public_test - вопросы для показа на экране, правильных ответов там нет;
+      answer_key  - {id вопроса: индекс правильного варианта после перемешивания}.
+    Ключ остаётся в Python и во фронтенд не уходит, иначе ответы можно подсмотреть.
+    Свой rng (например, random.Random(42)) можно передать в тестах, чтобы результат был предсказуемым.
+    """
+    rng = rng or random.Random()
+    if len(questions) < QUESTIONS_PER_TEST:
+        raise GameError("В теме недостаточно вопросов для теста")
+
+    chosen = rng.sample(questions, QUESTIONS_PER_TEST)  # sample берёт без повторов
+
+    public_test = []
+    answer_key = {}
+    for q in chosen:
+        # Букву держим рядом с текстом: после перемешивания по ней найдём правильный вариант
+        options = [("a", q["option_a"]), ("b", q["option_b"]), ("c", q["option_c"])]
+        rng.shuffle(options)
+
+        # next() берёт первый подходящий элемент, а правильный вариант всегда ровно один
+        correct_index = next(
+            i for i, (letter, _) in enumerate(options) if letter == q["correct_option"]
+        )
+
+        public_test.append({
+            "question_id": q["id"],
+            "text": q["question_text"],
+            "options": [text for _, text in options],  # буквы не отдаём, только тексты
+        })
+        answer_key[q["id"]] = correct_index
+
+    return public_test, answer_key
+
+
+# 7. Проверка ответов
+def check_answers(
+        answer_key: dict[int, int],
+        user_answers: dict[Any, int],
+) -> dict[str, Any]:
+    """Сверяет ответы пользователя с ключом.
+    user_answers приходит с фронта в виде {id вопроса: индекс выбранного варианта}."""
+
+    # Из JS ключи объекта всегда приходят строками ("12", а не 12), поэтому приводим к int
+    normalized = {}
+    for k, v in (user_answers or {}).items():
+        try:
+            normalized[int(k)] = int(v)
+        except (TypeError, ValueError):
+            continue  # что-то непонятное просто пропускаем, это будет считаться ошибкой
+
+    details = []
+    correct_count = 0
+    # Идём по ключу, а не по ответам: так пропущенный вопрос тоже попадёт в подсчёт
+    for question_id, correct_index in answer_key.items():
+        is_correct = normalized.get(question_id) == correct_index  # нет ответа -> None -> False
+        correct_count += is_correct  # True прибавляется как 1, False как 0
+        details.append({"question_id": question_id, "is_correct": is_correct})
+
+    total = len(answer_key)
+    return {
+        "correct_count": correct_count,
+        "total_count": total,
+        "is_passed": correct_count >= PASS_THRESHOLD,
+        "details": details,
+    }
+
+
+# 8. Старт теста
+def start_test(conn, user_id: int, topic_id: int):
+    """Проверяет, что тема открыта пользователю, и генерирует для неё тест."""
+    unlocked, reason = is_topic_unlocked(
+        topic_id,
+        get_all_topics(conn),
+        get_all_blocks(conn),
+        get_completed_topic_ids(conn, user_id),
+    )
+    if not unlocked:
+        # Интерфейс и так не пустит в закрытую тему, но проверяем ещё и здесь, на всякий случай
+        raise GameError(reason)
+
+    return generate_test(get_questions_by_topic(conn, topic_id))
+
+
+# 9. Завершение теста
+def finish_test(conn, user_id: int, topic_id: int,
+                answer_key: dict[int, int], user_answers: dict) -> dict[str, Any]:
+    """Проверяет ответы, сохраняет попытку и при первом успехе выдаёт карточку и XP."""
+    result = check_answers(answer_key, user_answers)
+    xp_before = get_user_total_xp(conn, user_id)  # запоминаем, чтобы потом понять, был ли новый уровень
+
+    # with conn - это транзакция: либо сохранятся и попытка, и карточка, либо ничего.
+    # При выходе из блока будет commit, а если вылетит исключение - rollback
+    with conn:
+        add_test_attempt(conn, user_id, topic_id,
+                         result["correct_count"], result["total_count"], result["is_passed"])
+        card_awarded = False
+        if result["is_passed"]:
+            card_awarded = add_user_card(conn, user_id, topic_id)  # True только при первом прохождении
+
+    # XP отдельно нигде не хранится, он считается по карточкам. Поэтому нет новой карточки - нет и XP
+    xp_gained = get_topic_xp_reward(conn, topic_id) if card_awarded else 0
+
+    # Сюда подключится проверка достижений (задача тимлида):
+    # new_achievements = check_achievements(conn, user_id, topic_id)
+    new_achievements: list[dict[str, Any]] = []
+
+    progress = get_level_progress(xp_before + xp_gained)
+    return {
+        **result,  # распаковываем результат проверки: correct_count, is_passed и т.д.
+        # Режим повторения: тест сдан, но карточка уже была, поэтому XP не начисляем
+        "is_repeat_mode": result["is_passed"] and not card_awarded,
+        "card_awarded": card_awarded,
+        "xp_gained": xp_gained,
+        "level_up": progress["level"] > calculate_level(xp_before),
+        "progress": progress,
+        "new_achievements": new_achievements,
+    }
