@@ -1,7 +1,12 @@
 import sqlite3
 from pathlib import Path
 
-from database.seed_data import BLOCKS_DATA, TOPICS_DATA, ACHIEVEMENTS_DATA, QUESTIONS_DATA
+from database.seed_data import (
+    BLOCKS_DATA, TOPICS_DATA,
+    ACHIEVEMENTS_DATA,
+    QUESTIONS_DATA,
+    CELESTIAL_OBJECTS_DATA
+)
 
 DB_PATH = Path(__file__).parent / "astronomy.db"
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
@@ -47,6 +52,22 @@ def seed_db(conn):
             "INSERT INTO questions (topic_id, question_text, option_a, option_b, option_c, correct_option) " 
             "VALUES (:topic_id, :question_text, :option_a, :option_b, :option_c, :correct_option)",
             QUESTIONS_DATA
+
+        )
+
+        conn.executemany(
+
+            "INSERT INTO celestial_objects "
+
+            "(topic_id, name, object_type, color, diameter_km, mass_kg, "
+
+            "semi_major_axis_au, orbital_period_days, mean_longitude_j2000_deg, features, fact) "
+
+            "VALUES (:topic_id, :name, :object_type, :color, :diameter_km, :mass_kg, "
+
+            ":semi_major_axis_au, :orbital_period_days, :mean_longitude_j2000_deg, :features, :fact)",
+
+            CELESTIAL_OBJECTS_DATA
 
         )
 
