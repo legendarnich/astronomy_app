@@ -19,10 +19,32 @@ def get_all_blocks(conn): # Получение данных блока
     return [dict(r) for r in rows]
 
 
-def get_all_topics(conn): #Получение данных темы по блоку
+def get_all_topics(conn): #Получение списка тем
     rows = conn.execute(
         "SELECT id, block_id, title, order_num FROM topics"
     ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_topic_by_id(conn, topic_id):  # Полные данные одной темы (для экрана «Теория»)
+    """Возвращает словарь темы (title, text_content, image_path и т.д.) или None, если темы нет."""
+    row = conn.execute(
+        "SELECT id, block_id, title, text_content, card_summary, image_path, order_num "
+        "FROM topics WHERE id = ?",
+        (topic_id,),
+    ).fetchone()
+
+    return dict(row) if row else None
+
+
+def get_topics_cards(conn):  # Темы с данными карточки (для «Альбома наград» в Профиле)
+    """Как get_all_topics, но добавляет card_summary и image_path - нужны только
+    для отрисовки карточки темы в профиле, остальным местам эти поля не нужны."""
+
+    rows = conn.execute(
+        "SELECT id, block_id, title, order_num, card_summary, image_path FROM topics"
+    ).fetchall()
+
     return [dict(r) for r in rows]
 
 
