@@ -563,6 +563,95 @@
             border-radius: 6px;
             transition: width 0.3s ease;
         }
+
+        /* Расширяем контейнер для профиля, чтобы поместились достижения */
+        /* Делаем окно профиля шире, убираем скролл и уменьшаем внутренние отступы */
+        #profile-screen {
+            width: 640px;
+            padding: 26px 32px;
+        }
+
+        #profile-screen p.subtitle {
+            margin-bottom: 14px;
+        }
+
+        #profile-screen .profile-card {
+            padding: 14px 18px;
+            margin-top: 0;
+        }
+
+        .achievements-section {
+            margin-top: 16px;
+            text-align: left;
+        }
+
+        .achievements-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e8ff;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Сетка в 2 колонки без скролла */
+        .achievements-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 25, 55, 0.75);
+            border: 1px solid rgba(110, 165, 255, 0.4);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        /* Последнее 5-е достижение растягиваем на всю ширину для симметрии */
+        .achievement-item:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        .achievement-item.locked {
+            background: rgba(10, 14, 28, 0.55);
+            border-color: rgba(100, 150, 255, 0.12);
+            opacity: 0.55;
+            filter: grayscale(100%);
+        }
+
+        .achievement-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: rgba(5, 10, 25, 0.9);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            flex-shrink: 0;
+        }
+
+        .achievement-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .achievement-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            color: #9eb2e0;
+            line-height: 1.25;
+        }
+
     </style>
 </head>
 <body>
@@ -633,7 +722,7 @@
             <div class="xp-section">
                 <div class="xp-header">
                     <span>Опыт до следующего уровня</span>
-                    <span id="profile-xp-text">12 / 100</span>
+                    <span id="profile-xp-text">0 / 100</span>
                 </div>
                 <div class="xp-bar-bg">
                     <div id="profile-xp-fill" class="xp-bar-fill"></div>
@@ -641,7 +730,18 @@
             </div>
         </div>
 
-        <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
+        <!-- БЛОК ДОСТИЖЕНИЙ -->
+        <div class="achievements-section">
+            <div class="achievements-title">
+                <span>Достижения</span>
+                <span id="achievements-counter" style="font-size: 12px; color: #7aa7ff;">0 / 5</span>
+            </div>
+            <div id="achievements-list" class="achievements-list"></div>
+        </div>
+
+        <button class="menu-btn" style="margin-top: 16px;" onclick="openCardsCollection()">Коллекционные карточки</button>
+
+        <button class="link-btn" style="margin-top: 20px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
     <!-- 4. ОКНО 2D-МОДЕЛИ -->
@@ -867,7 +967,6 @@
         }
 
         async function openProfile() {
-
             const resp = await window.pywebview.api.get_user_profile();
             if (resp.status !== 'success') {
                 alert(resp.message || 'Не удалось загрузить профиль');
@@ -881,7 +980,36 @@
             document.getElementById('profile-xp-text').innerText = `${resp.current_xp} / ${resp.max_xp}`;
             document.getElementById('profile-xp-fill').style.width = `${percent}%`;
 
+            // Отрисовка достижений
+            const listEl = document.getElementById('achievements-list');
+            listEl.innerHTML = '';
+
+            let unlockedCount = 0;
+            resp.achievements.forEach(ach => {
+                if (ach.unlocked) unlockedCount++;
+
+                const item = document.createElement('div');
+                item.className = `achievement-item ${ach.unlocked ? '' : 'locked'}`;
+
+                // Если картинка по пути icon_path не найдена, подставится заглушка с кубком
+                item.innerHTML = `
+                    <img class="achievement-icon" src="${ach.icon_path}" alt="${ach.title}"
+                         onerror="this.style.display='none'">
+                    <div class="achievement-info">
+                        <div class="achievement-name">${ach.title} ${ach.unlocked ? '✓' : '🔒'}</div>
+                        <div class="achievement-desc">${ach.description}</div>
+                    </div>
+                `;
+                listEl.appendChild(item);
+            });
+
+            document.getElementById('achievements-counter').innerText = `${unlockedCount} / ${resp.achievements.length}`;
+
             switchScreen('profile-screen');
+        }
+
+        function openCardsCollection() {
+            // Функционал коллекции карточек будет добавлен позже
         }
 
         async function openSolarSystem() {
