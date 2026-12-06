@@ -5,6 +5,7 @@ from services.auth_service import register_user, login_user, AuthError
 import threading
 import webview
 from bottle import Bottle, static_file
+from database.repositories import get_completed_topic_ids, get_all_blocks, get_all_topics, get_user_total_xp
 
 app = Bottle()
 
@@ -79,6 +80,31 @@ class Api:
         else:
             return {"status": "success", "login": self._login}
 
+    def get_user_profile(self):
+        """Возвращает логин, текущий уровень и опыт пользователя."""
+        if self._user_id is None:
+            return {"status": "error", "message": "Не выполнен вход"}
+
+        conn = get_connection()
+        try:
+            total_xp = get_user_total_xp(conn, self._user_id)
+
+            # Задаем порог: каждые 100 XP дают новый уровень
+            xp_per_level = 100
+            level = (total_xp // xp_per_level) + 1
+            current_xp = total_xp % xp_per_level
+
+            return {
+                "status": "success",
+                "login": self._login,
+                "level": level,
+                "current_xp": current_xp,
+                "max_xp": xp_per_level,
+                "total_xp": total_xp
+            }
+        finally:
+            conn.close()
+
     def start_test(self, topic_id):
         """Выдаёт фронту 5 вопросов по теме. Ключ ответов остаётся здесь."""
         if self._user_id is None:
@@ -112,14 +138,6 @@ class Api:
             return {"status": "success", **result}
         finally:
             conn.close()
-
-    def menu_action(self, section_name):
-        print(f"[МЕНЮ] Нажата кнопка: {section_name}")
-        return {"status": "ok"}
-
-    def open_topic(self, topic_name):
-        print(f"[ПЕРЕХОД К ТЕМЕ] Открыта тема из справки: {topic_name}")
-        return {"status": "ok"}
 
     def get_solar_system_data(self):
         """Собирает данные обо всех объектах Солнечной системы из БД для 2D-модели."""

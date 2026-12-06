@@ -599,7 +599,6 @@
             <button class="menu-btn" onclick="openKnowledgeTree()">Дерево знаний</button>
             <button class="menu-btn" onclick="openSolarSystem()">2D-модель</button>
             <button class="menu-btn" onclick="openProfile()">Профиль</button>
-            <button class="menu-btn" onclick="handleMenu('Достижения')">Достижения</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
     </div>
@@ -860,42 +859,32 @@
             switchScreen('login-screen');
         }
 
-        async function handleMenu(section) {
-            await window.pywebview.api['menu_action'](section);
-        }
-
         function openKnowledgeTree() {
-            window.pywebview.api['menu_action']('Дерево знаний');
             switchScreen('tree-screen');
         }
 
         function handleTreeCategory(categoryName) {
-            window.pywebview.api['menu_action'](`Дерево знаний -> ${categoryName}`);
         }
 
         async function openProfile() {
-            window.pywebview.api['menu_action']('Профиль');
 
-            // Получаем актуальный логин из Python
-            const userResp = await window.pywebview.api.get_current_user();
-            const loginName = userResp.status === 'success' ? userResp.login : 'admin';
+            const resp = await window.pywebview.api.get_user_profile();
+            if (resp.status !== 'success') {
+                alert(resp.message || 'Не удалось загрузить профиль');
+                return;
+            }
 
-            // Заглушка уровня и опыта (пока всегда 1 уровень и 12/100)
-            const level = 1;
-            const currentXp = 32;
-            const maxXp = 100;
-            const percent = Math.min(100, Math.round((currentXp / maxXp) * 100));
+            const percent = Math.min(100, Math.round((resp.current_xp / resp.max_xp) * 100));
 
-            document.getElementById('profile-login').innerText = loginName;
-            document.getElementById('profile-level').innerText = `Уровень ${level}`;
-            document.getElementById('profile-xp-text').innerText = `${currentXp} / ${maxXp}`;
+            document.getElementById('profile-login').innerText = resp.login;
+            document.getElementById('profile-level').innerText = `Уровень ${resp.level}`;
+            document.getElementById('profile-xp-text').innerText = `${resp.current_xp} / ${resp.max_xp}`;
             document.getElementById('profile-xp-fill').style.width = `${percent}%`;
 
             switchScreen('profile-screen');
         }
 
         async function openSolarSystem() {
-            window.pywebview.api['menu_action']('2D-модель');
             const data = await window.pywebview.api.get_solar_system_data();
             if (!Array.isArray(data)) {
                 alert(data.message || 'Ошибка загрузки данных из БД');
@@ -1067,7 +1056,6 @@
 
         async function goToTopic() {
             if (!selectedSingleObj) return;
-            await window.pywebview.api.open_topic(selectedSingleObj.topic_name);
             alert(`Переход к теме «${selectedSingleObj.topic_name}» (раздел «Дерево знаний» будет подключен на следующем этапе).`);
         }
 
