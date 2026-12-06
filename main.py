@@ -166,11 +166,12 @@ class Api:
                 hint = "" if unlocked else reason
 
                 result.append({
-                    "id": "sun" if is_star else str(row["id"]),
+                    "id": row["id"],
                     "name": row["name"],
                     "is_star": is_star,
                     "color": row["color"],
                     "visual_radius": VISUAL_RADII.get(row["name"], 6),
+                    "has_ring": row["name"] == "Сатурн",
                     "distance_au": row["semi_major_axis_au"],
                     "L0": row["mean_longitude_j2000_deg"],
                     "T": 1.0 if period_days is None else period_days,
@@ -184,7 +185,7 @@ class Api:
                     "unlock_hint": hint,
                 })
 
-            return {"status": "success", "objects": result}
+            return result
         finally:
             conn.close()
 
