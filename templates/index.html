@@ -574,8 +574,8 @@
         <h1>Astronomy_app</h1>
         <p class="subtitle">Вход в систему</p>
         <div id="login-msg" class="message"></div>
-        <input type="text" id="login-user" aria-label="Логин" placeholder="Логин (admin)" autocomplete="off">
-        <input type="password" id="login-pass" aria-label="Пароль" placeholder="Пароль (admin)">
+        <input type="text" id="login-user" aria-label="Логин" placeholder="Логин" autocomplete="off">
+        <input type="password" id="login-pass" aria-label="Пароль" placeholder="Пароль">
         <button onclick="handleLogin()">Войти</button>
         <button class="link-btn" onclick="switchScreen('register-screen')">Нет аккаунта? Регистрация</button>
     </div>
@@ -896,7 +896,12 @@
 
         async function openSolarSystem() {
             window.pywebview.api['menu_action']('2D-модель');
-            celestialBodies = await window.pywebview.api.get_solar_system_data();
+            const data = await window.pywebview.api.get_solar_system_data();
+            if (!Array.isArray(data)) {
+                alert(data.message || 'Ошибка загрузки данных из БД');
+                return;
+            }
+            celestialBodies = data;
             celestialBodies.forEach(b => {
                 b.screenX = 0;
                 b.screenY = 0;
@@ -1097,8 +1102,11 @@
                 btn.classList.add('active');
                 banner.classList.remove('hidden');
                 banner.innerText = 'Кликните на первый объект (или выберите из списка)';
-                document.getElementById('select-obj-1').value = 'earth';
-                document.getElementById('select-obj-2').value = 'jupiter';
+
+                const earth = celestialBodies.find(b => b.name === 'Земля') || celestialBodies[0];
+                const jupiter = celestialBodies.find(b => b.name === 'Юпитер') || celestialBodies[1];
+                if (earth) document.getElementById('select-obj-1').value = earth.id;
+                if (jupiter) document.getElementById('select-obj-2').value = jupiter.id;
             } else {
                 btn.classList.remove('active');
                 banner.classList.add('hidden');
@@ -1130,8 +1138,8 @@
         }
 
         function onSelectCompareDropdown() {
-            const id1 = document.getElementById('select-obj-1').value;
-            const id2 = document.getElementById('select-obj-2').value;
+            const id1 = Number(document.getElementById('select-obj-1').value);
+            const id2 = Number(document.getElementById('select-obj-2').value);
             const obj1 = celestialBodies.find(b => b.id === id1);
             const obj2 = celestialBodies.find(b => b.id === id2);
             if (obj1 && obj2) {
