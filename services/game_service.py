@@ -331,15 +331,16 @@ def check_achievements(conn, user_id: int, topic_id: int) -> list[dict[str, Any]
 
         # 4) «Властелин орбит» — собрать все карточки блока «Солнечная система»
         if "lord_of_orbits" not in unlocked_codes and last_attempt["is_passed"]:
-            solar_block = next(
-                (b for b in get_all_blocks(conn) if b["name"] == "Солнечная система"),
-                None,
+            solar_block_id = next(
+                (b["id"] for b in get_all_blocks(conn) if b["order_num"] == 1), None
             )
-            if solar_block:
+            if solar_block_id:
+
                 completed_ids = get_completed_topic_ids(conn, user_id)
                 solar_topic_ids = {
-                    t["id"] for t in get_all_topics(conn) if t["block_id"] == solar_block["id"]
+                    t["id"] for t in get_all_topics(conn) if t["block_id"] == solar_block_id
                 }
+
                 if solar_topic_ids and solar_topic_ids.issubset(completed_ids):
                     award("lord_of_orbits")
 
