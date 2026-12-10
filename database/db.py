@@ -1,3 +1,4 @@
+import sys
 import sqlite3
 from pathlib import Path
 
@@ -8,8 +9,15 @@ from database.seed_data import (
     CELESTIAL_OBJECTS_DATA
 )
 
-DB_PATH = Path(__file__).parent / "astronomy.db"
-SCHEMA_PATH = Path(__file__).parent / "schema.sql"
+if getattr(sys, 'frozen', False):
+    # В собранном .exe: базу сохраняем рядом с Astronomy_app.exe,
+    # а schema.sql берём из вшитых ресурсов (sys._MEIPASS)
+    DB_PATH = Path(sys.executable).parent / "astronomy.db"
+    SCHEMA_PATH = Path(sys._MEIPASS) / "database" / "schema.sql"
+else:
+    # При обычном запуске через Python оставляем всё как было
+    DB_PATH = Path(__file__).parent / "astronomy.db"
+    SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
 
 def get_connection(db_path=DB_PATH): # Установление соединения с БД

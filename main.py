@@ -17,18 +17,25 @@ from database.repositories import (
     get_topic_by_id,
     get_topics_cards
 )
+import os
+import sys
+
+def get_resource_path(relative_path):
+    """Возвращает корректный путь к ресурсам как при обычном запуске, так и из .exe."""
+    if hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    return os.path.join(os.path.abspath("."), relative_path)
 
 app = Bottle()
 
-
 @app.route('/')
 def index():
-    return static_file('index.html', root='./templates')
+    return static_file('index.html', root=get_resource_path('templates'))
 
 
 @app.route('/static/<filepath:path>')
 def server_static(filepath):
-    return static_file(filepath, root='./static')
+    return static_file(filepath, root=get_resource_path('static'))
 
 
 # Радиусы планет для отрисовки на Canvas (не настоящие размеры - тут выбраны
@@ -89,12 +96,6 @@ class Api:
         self._login = None
         self._active_test = None
         return {"status": "success"}
-
-    def get_current_user(self):
-        if self._user_id is None:
-            return {"status": "error", "message": "Не выполнен вход"}
-        else:
-            return {"status": "success", "login": self._login}
 
     def get_user_profile(self):
         """Возвращает логин, текущий уровень, опыт и список достижений пользователя."""
