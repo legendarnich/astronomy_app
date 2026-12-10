@@ -1480,6 +1480,164 @@
             color: #c8d6f5;
         }
 
+                /* --- КНОПКА СПРАВКИ В ПРАВОМ ВЕРХНЕМ УГЛУ МЕНЮ --- */
+        .about-corner-wrapper {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            z-index: 5;
+        }
+
+        .about-circle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            padding: 0;
+            margin: 0;
+            background: rgba(30, 45, 85, 0.8);
+            border: 1px solid rgba(100, 150, 255, 0.4);
+            color: #e0e8ff;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .about-circle-btn:hover {
+            background: rgba(50, 75, 140, 0.9);
+            border-color: #7aa7ff;
+            box-shadow: 0 0 14px rgba(100, 150, 255, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .about-corner-label {
+            font-size: 11px;
+            color: #9eb2e0;
+            letter-spacing: 0.3px;
+            user-select: none;
+        }
+
+                /* --- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАРТОЧКИ --- */
+        .collectible-card:not(.locked) {
+            cursor: pointer;
+        }
+
+        .card-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 5, 15, 0.8);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .card-modal-box {
+            width: 480px;
+            max-width: 92vw;
+            background: rgba(14, 20, 44, 0.96);
+            border: 2px solid rgba(110, 165, 255, 0.5);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+            text-align: left;
+            animation: cardPopIn 0.18s ease-out;
+        }
+
+        @keyframes cardPopIn {
+            from { transform: scale(0.93); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .card-modal-box.rarity-bronze {
+            border-color: #cd7f32;
+            box-shadow: 0 0 28px rgba(205, 127, 50, 0.35);
+        }
+
+        .card-modal-box.rarity-silver {
+            border-color: #c0c0c0;
+            box-shadow: 0 0 28px rgba(192, 192, 192, 0.35);
+        }
+
+        .card-modal-box.rarity-gold {
+            border-color: #ffd700;
+            box-shadow: 0 0 32px rgba(255, 215, 0, 0.4);
+        }
+
+        .card-modal-img-wrap {
+            width: 100%;
+            height: 230px;
+            background: rgba(5, 8, 20, 0.95);
+            position: relative;
+        }
+
+        .card-modal-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            padding: 0;
+            margin: 0;
+            background: rgba(10, 15, 35, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-modal-close:hover {
+            background: rgba(40, 60, 115, 0.95);
+            border-color: #9ec5ff;
+        }
+
+        .card-modal-content {
+            padding: 20px 24px 24px;
+        }
+
+        .card-modal-meta {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #7aa7ff;
+            margin-bottom: 6px;
+        }
+
+        .card-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .card-modal-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #dce6ff;
+            max-height: 35vh;
+            overflow-y: auto;
+        }
+
     </style>
 </head>
 <body>
@@ -1518,6 +1676,44 @@
             <button class="menu-btn" onclick="openProfile()">Профиль</button>
         </div>
         <button class="link-btn" style="margin-top: 25px;" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+
+    <!-- КНОПКА «О ПРОГРАММЕ» -->
+    <div id="menu-about-btn" class="about-corner-wrapper hidden">
+        <button class="about-circle-btn" onclick="switchScreen('about-screen')" title="О программе">?</button>
+        <span class="about-corner-label">О программе</span>
+    </div>
+
+        <!-- ОКНО О ПРОГРАММЕ -->
+    <div id="about-screen" class="container hidden" style="width: 540px;">
+        <h1>О программе</h1>
+        <p class="subtitle">Astronomy_app</p>
+
+        <div class="profile-card" style="line-height: 1.55; font-size: 13.5px; color: #dce6ff;">
+            <p style="margin-bottom: 12px;">
+                <strong>Astronomy_app</strong> — интерактивное обучающее приложение для изучения астрономии,
+                устройства Солнечной системы, экстремальных космических объектов и основ космологии.
+            </p>
+
+            <div class="info-section-title">Основные возможности</div>
+            <ul style="padding-left: 18px; margin-bottom: 12px; color: #c8d6f5;">
+                <li><strong>Дерево знаний:</strong> пошаговое изучение теории и проверка знаний с помощью тестов.</li>
+                <li><strong>Интерактивная 2D-модель:</strong> положение планет на любую дату (1900–2100 гг.) и сравнение объектов.</li>
+                <li><strong>Геймификация:</strong> система уровней, опыта (XP), достижений и коллекционных карточек.</li>
+            </ul>
+
+            <div class="info-section-title">Технологии</div>
+            <p style="color: #9eb2e0; font-size: 12.5px;">
+                Python, PyWebView, Bottle, SQLite, HTML5 Canvas / CSS / JavaScript.
+            </p>
+
+            <div class="info-section-title">Разработчики</div>
+            <p style="color: #9eb2e0; font-size: 12.5px;">
+                Гайдай А.Л., Обухов В.А., Тимофеев Ф.А.
+            </p>
+        </div>
+
+        <button class="link-btn" style="margin-top: 20px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
     <!-- ОКНО ДЕРЕВО ЗНАНИЙ -->
@@ -1585,6 +1781,21 @@
         <div id="cards-grid" class="cards-grid"></div>
 
         <button class="link-btn" style="margin-top: 14px;" onclick="openProfile()">← Вернуться в профиль</button>
+    </div>
+
+    <!-- ОКНО УВЕЛИЧЕННОЙ КАРТОЧКИ ПОВЕРХ АЛЬБОМА -->
+    <div id="card-modal" class="card-modal-overlay hidden" onclick="if (event.target === this) closeCardModal()">
+        <div id="card-modal-box" class="card-modal-box">
+            <div class="card-modal-img-wrap">
+                <img id="card-modal-img" src="" alt="Карточка">
+                <button class="card-modal-close" onclick="closeCardModal()" title="Закрыть">×</button>
+            </div>
+            <div class="card-modal-content">
+                <div id="card-modal-meta" class="card-modal-meta"></div>
+                <div id="card-modal-title" class="card-modal-title"></div>
+                <div id="card-modal-text" class="card-modal-text"></div>
+            </div>
+        </div>
     </div>
 
     <div id="profile-screen" class="container hidden">
@@ -1781,6 +1992,9 @@
             document.getElementById('block-topics-screen').classList.add('hidden');
             document.getElementById('theory-screen').classList.add('hidden');
             document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('about-screen').classList.add('hidden');
+
+            document.getElementById('menu-about-btn').classList.toggle('hidden', screenId !== 'menu-screen');
 
             document.getElementById('login-msg').innerText = '';
             document.getElementById('reg-msg').innerText = '';
@@ -1957,6 +2171,7 @@
                             <div class="card-summary">${card.card_summary}</div>
                         </div>
                     `;
+                    cardEl.onclick = () => openCardModal(card);
                 } else {
                     cardEl.innerHTML = `
                         <div class="card-img-box">
@@ -1975,6 +2190,40 @@
                 grid.appendChild(cardEl);
             });
         }
+
+        const rarityLabels = {
+            bronze: 'Бронзовая карточка',
+            silver: 'Серебряная карточка',
+            gold: 'Золотая карточка'
+        };
+
+        function openCardModal(card) {
+            const box = document.getElementById('card-modal-box');
+            box.className = `card-modal-box rarity-${card.rarity}`;
+
+            const imgEl = document.getElementById('card-modal-img');
+            imgEl.style.display = 'block';
+            imgEl.src = card.image_path;
+            imgEl.onerror = () => { imgEl.style.display = 'none'; };
+
+            const rarityName = rarityLabels[card.rarity] || 'Коллекционная карточка';
+            document.getElementById('card-modal-meta').innerText = `${card.block_name} • ${rarityName}`;
+            document.getElementById('card-modal-title').innerText = card.title;
+            document.getElementById('card-modal-text').innerText = card.card_summary;
+
+            document.getElementById('card-modal').classList.remove('hidden');
+        }
+
+        function closeCardModal() {
+            document.getElementById('card-modal').classList.add('hidden');
+        }
+
+        // Закрытие карточки по клавише Escape
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !document.getElementById('card-modal').classList.contains('hidden')) {
+                closeCardModal();
+            }
+        });
 
                 // --- ДЕРЕВО ЗНАНИЙ: СПИСОК ТЕМ, ТЕОРИЯ И ТЕСТЫ ---
         let currentBlockName = '';
