@@ -1,5 +1,8 @@
 from database.db import get_connection, init_db, seed_db
-from services.game_service import start_test, finish_test, is_topic_unlocked, GameError
+from services.game_service import (
+    start_test, finish_test, is_topic_unlocked, get_level_progress,
+    get_knowledge_tree_with_status, GameError,
+)
 from services.auth_service import register_user, login_user, AuthError
 import threading
 import webview
@@ -21,10 +24,11 @@ app = Bottle()
 @app.route('/')
 def index():
     return static_file('index.html', root='./templates')
+
+
 @app.route('/static/<filepath:path>')
 def server_static(filepath):
     return static_file(filepath, root='./static')
-
 
 
 # Радиусы планет для отрисовки на Canvas (не настоящие размеры - тут выбраны
@@ -47,7 +51,7 @@ class Api:
     def __init__(self):
         # Приложение рассчитано на одного человека за компьютером, поэтому
         # данные текущей сессии храним прямо в полях объекта
-        self._user_id = None      # None = никто не вошёл
+        self._user_id = None  # None = никто не вошёл
         self._login = None
         self._active_test = None  # сюда кладём ключ ответов, пока идёт тест
 
@@ -100,9 +104,19 @@ class Api:
         conn = get_connection()
         try:
             total_xp = get_user_total_xp(conn, self._user_id)
-            xp_per_level = 100
-            level = (total_xp // xp_per_level) + 1
-            current_xp = total_xp % xp_per_level
+            # Уровень считаем той же функцией, что и finish_test, - иначе профиль
+            # и экран результата теста показывают разные уровни
+            progress = get_level_progress(total_xp)
+            level = progress["level"]
+
+            if progress["is_max_level"]:
+                # на 10 уровне следующего порога нет - показываем полную полоску 2250 / 2250,
+                # иначе на фронте вышло бы 0 / 0 и деление на ноль
+                current_xp = max_xp = progress["total_xp"]
+            else:
+                # полоска показывает опыт внутри текущего уровня, а не общий
+                current_xp = progress["total_xp"] - progress["current_level_min_xp"]
+                max_xp = progress["next_level_xp"] - progress["current_level_min_xp"]
 
             all_achievements = get_all_achievements(conn)
             unlocked_codes = get_user_achievement_codes(conn, self._user_id)
@@ -122,7 +136,7 @@ class Api:
                 "login": self._login,
                 "level": level,
                 "current_xp": current_xp,
-                "max_xp": xp_per_level,
+                "max_xp": max_xp,
                 "achievements": achievements_list
             }
         finally:
@@ -135,25 +149,27 @@ class Api:
 
         conn = get_connection()
         try:
-            blocks = {b["id"]: b for b in get_all_blocks(conn)}
-            topics_cards = get_topics_cards(conn)
-            completed_ids = get_completed_topic_ids(conn, self._user_id)
+            blocks = get_all_blocks(conn)
+            block_by_id = {b["id"]: b for b in blocks}
 
-            # Сортируем по порядку блоков, а внутри — по порядку тем
-            topics_cards.sort(key=lambda t: (blocks[t["block_id"]]["order_num"], t["order_num"]))
+            # get_knowledge_tree_with_status сортирует темы по блокам и порядку
+            tree = get_knowledge_tree_with_status(
+                get_topics_cards(conn), blocks, get_completed_topic_ids(conn, self._user_id)
+            )
 
             result = []
-            for t in topics_cards:
-                block = blocks[t["block_id"]]
-                unlocked = t["id"] in completed_ids
+            for t in tree:
+                block = block_by_id[t["block_id"]]
+                collected = t["is_completed"]
                 result.append({
                     "id": t["id"],
                     "title": t["title"],
                     "block_name": block["name"],
                     "rarity": block["rarity"],
-                    "card_summary": t["card_summary"],
+                    # текст карточки - награда за тему, до прохождения его не отдаём
+                    "card_summary": t["card_summary"] if collected else None,
                     "image_path": t["image_path"],
-                    "unlocked": unlocked
+                    "collected": collected,
                 })
 
             return {"status": "success", "cards": result}
@@ -197,35 +213,38 @@ class Api:
         finally:
             conn.close()
 
-    def get_block_topics(self, block_name):
+    def get_block_topics(self, block_id):
         """Возвращает список тем указанного блока со статусами доступности и прохождения."""
         if self._user_id is None:
             return {"status": "error", "message": "Не выполнен вход"}
 
+        try:
+            block_id = int(block_id)  # из JS может прийти строкой
+        except (TypeError, ValueError):
+            return {"status": "error", "message": "Некорректный раздел"}
+
         conn = get_connection()
         try:
             blocks = get_all_blocks(conn)
-            target_block = next((b for b in blocks if b["name"] == block_name), None)
-            if not target_block:
-                return {"status": "error", "message": "Раздел пока находится в разработке"}
+            target_block = next((b for b in blocks if b["id"] == block_id), None)
+            if target_block is None:
+                return {"status": "error", "message": "Раздел не найден"}
 
-            all_topics = get_all_topics(conn)
-            completed_ids = get_completed_topic_ids(conn, self._user_id)
+            tree = get_knowledge_tree_with_status(
+                get_all_topics(conn), blocks, get_completed_topic_ids(conn, self._user_id)
+            )
 
-            block_topics = [t for t in all_topics if t["block_id"] == target_block["id"]]
-            block_topics.sort(key=lambda x: x["order_num"])
-
-            result = []
-            for t in block_topics:
-                unlocked, reason = is_topic_unlocked(t["id"], all_topics, blocks, completed_ids)
-                result.append({
+            result = [
+                {
                     "id": t["id"],
                     "title": t["title"],
                     "order_num": t["order_num"],
-                    "unlocked": unlocked,
-                    "completed": t["id"] in completed_ids,
-                    "unlock_hint": "" if unlocked else reason
-                })
+                    "unlocked": t["is_unlocked"],
+                    "completed": t["is_completed"],
+                    "unlock_hint": t["lock_reason"],
+                }
+                for t in tree if t["block_id"] == block_id
+            ]
 
             return {
                 "status": "success",
