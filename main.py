@@ -97,12 +97,6 @@ class Api:
         self._active_test = None
         return {"status": "success"}
 
-    def get_current_user(self):
-        if self._user_id is None:
-            return {"status": "error", "message": "Не выполнен вход"}
-        else:
-            return {"status": "success", "login": self._login}
-
     def get_user_profile(self):
         """Возвращает логин, текущий уровень, опыт и список достижений пользователя."""
         if self._user_id is None:
