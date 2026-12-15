@@ -192,7 +192,7 @@
             box-shadow: 0 0 12px rgba(77, 136, 255, 0.6);
         }
 
-        /* Подпись про нелинейный масштаб */
+        /* Подпись о нелинейном масштабе */
         .scale-note {
             position: absolute;
             top: 64px;
@@ -430,7 +430,7 @@
             color: #e0ebff;
         }
 
-        /* --- НИЖНИЙ ПОЛЗУНОК ВРЕМЕНИ --- */
+        /* --- ПОЛЗУНОК ВРЕМЕНИ --- */
         .time-controls {
             position: absolute;
             bottom: 16px;
@@ -561,8 +561,6 @@
             transition: width 0.3s ease;
         }
 
-        /* Расширяем контейнер для профиля, чтобы поместились достижения */
-        /* Делаем окно профиля шире, убираем скролл и уменьшаем внутренние отступы */
         #profile-screen {
             width: 640px;
             padding: 26px 32px;
@@ -592,7 +590,7 @@
             align-items: center;
         }
 
-        /* Сетка в 2 колонки без скролла */
+        /* Сетка в 2 колонки */
         .achievements-list {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -609,7 +607,7 @@
             padding: 8px 10px;
         }
 
-        /* Последнее 5-е достижение растягиваем на всю ширину для симметрии */
+        /* 5-е достижение растягиваем на всю ширину для симметрии */
         .achievement-item:last-child:nth-child(odd) {
             grid-column: 1 / -1;
         }
@@ -833,7 +831,7 @@
             margin-bottom: 12px;
         }
 
-        /* Вкладки переключения блоков (страниц) */
+        /* Вкладки переключения станиц блоков */
         .cards-tabs {
             display: flex;
             justify-content: center;
@@ -967,7 +965,7 @@
             color: #c8d6f5;
         }
 
-                /* --- КНОПКА СПРАВКИ В ПРАВОМ ВЕРХНЕМ УГЛУ МЕНЮ --- */
+        /* --- КНОПКА СПРАВКИ В ПРАВОМ ВЕРХНЕМ УГЛУ МЕНЮ --- */
         .about-corner-wrapper {
             position: fixed;
             top: 20px;
@@ -1010,7 +1008,7 @@
             user-select: none;
         }
 
-                /* --- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАРТОЧКИ --- */
+        /* --- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАРТОЧКИ --- */
         .collectible-card:not(.locked) {
             cursor: pointer;
         }
@@ -1171,7 +1169,7 @@
         <span class="about-corner-label">О программе</span>
     </div>
 
-    <!-- ОКНО О ПРОГРАММЕ -->
+    <!-- ОКНО «О ПРОГРАММЕ» -->
     <div id="about-screen" class="container hidden" style="width: 620px; padding: 26px 34px;">
         <h1>О программе</h1>
         <p class="subtitle" style="margin-bottom: 14px;">Astronomy_app</p>
@@ -1264,7 +1262,7 @@
         <button class="link-btn" style="margin-top: 25px;" onclick="switchScreen('menu-screen')">← В главное меню</button>
     </div>
 
-    <!-- ОКНО ТЕМ И ТЕСТОВ ВЫБРАННОГО БЛОКА (2 СТОЛБЦА) -->
+    <!-- ОКНО ВЫБРАННОГО БЛОКА -->
     <div id="block-topics-screen" class="container hidden">
         <h1 id="block-topics-title">Солнечная система</h1>
         <p class="subtitle">Изучите теорию и пройдите тест, чтобы открыть следующую тему</p>
@@ -1306,8 +1304,6 @@
         </div>
     </div>
 
-    <!-- ОКНО ПРОФИЛЬ -->
-
     <!-- ОКНО КОЛЛЕКЦИОННЫХ КАРТОЧЕК -->
     <div id="cards-screen" class="container hidden">
         <h1>Коллекционные карточки</h1>
@@ -1333,6 +1329,8 @@
             </div>
         </div>
     </div>
+
+    <!-- ОКНО ПРОФИЛЬ -->
 
     <div id="profile-screen" class="container hidden">
         <h1>Профиль</h1>
@@ -1766,7 +1764,7 @@
             }
         });
 
-                // --- ДЕРЕВО ЗНАНИЙ: СПИСОК ТЕМ, ТЕОРИЯ И ТЕСТЫ ---
+        // --- ДЕРЕВО ЗНАНИЙ: СПИСОК ТЕМ, ТЕОРИЯ И ТЕСТЫ ---
         let currentBlockName = '';
         let currentTopicId = null;
         let currentTopicTitle = '';
@@ -2061,7 +2059,7 @@
             const ms = Date.UTC(year, month - 1, day);
             const checkDate = new Date(ms);
 
-            // Проверка на существование даты (например, отсекает 31.02.2020) и диапазон 1900–2100
+            // Проверка на существование даты и диапазон 1900–2100
             const isRealDate = checkDate.getUTCFullYear() === year &&
                                checkDate.getUTCMonth() === month - 1 &&
                                checkDate.getUTCDate() === day;
@@ -2110,7 +2108,6 @@
         }
 
         // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
-                // --- РЕЖИМ СПРАВКИ ОБ ОБЪЕКТЕ ---
         function openInfoCard(body) {
             selectedSingleObj = body;
             document.getElementById('info-title').innerText = body.name;
@@ -2178,7 +2175,7 @@
                 compareSelection = [];
                 btn.classList.add('active');
                 banner.classList.remove('hidden');
-                banner.innerText = 'Кликните на первый объект (или выберите из списка)';
+                banner.innerText = 'Кликните на первый объект';
 
                 const earth = celestialBodies.find(b => b.name === 'Земля') || celestialBodies[0];
                 const jupiter = celestialBodies.find(b => b.name === 'Юпитер') || celestialBodies[1];
@@ -2239,7 +2236,7 @@
             updateComparisonView();
         }
 
-        // Словарь названий в родительном падеже (кого? чего?)
+        // Словарь названий в родительном падеже
         const genitiveNames = {
             'Солнце': 'Солнца',
             'Меркурий': 'Меркурия',
@@ -2295,7 +2292,7 @@
             c2.classList.toggle('with-ring', Boolean(obj2.has_ring));
             document.getElementById('cmp-circle-label-2').innerText = obj2.name;
 
-            // 2. Соотношения размеров и масс (второе название в родительном падеже)
+            // 2. Соотношения размеров и масс
             let sizeRatioText = '';
             if (obj1.diameter_km >= obj2.diameter_km) {
                 const r = (obj1.diameter_km / obj2.diameter_km).toFixed(1);
@@ -2314,7 +2311,7 @@
                 massRatioText = `• <b>${obj2.name}</b> тяжелее <b>${getGenitiveName(obj1.name)}</b> в <b>${m.toLocaleString('ru-RU')}</b> раз(а).`;
             }
 
-            // 3. Текущее расстояние между объектами на выбранную дату (перевод в млрд км при >= 1000 млн км)
+            // 3. Текущее расстояние между объектами на выбранную дату
             updatePlanetPositions();
             const distAu = Math.hypot(obj1.auX - obj2.auX, obj1.auY - obj2.auY);
             const distMillionKm = (distAu * AU_IN_KM) / 1e6;
