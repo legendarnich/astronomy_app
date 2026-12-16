@@ -138,8 +138,11 @@ class Api:
                 "level": level,
                 "current_xp": current_xp,
                 "max_xp": max_xp,
+                "xp_to_next_level": progress["xp_to_next_level"],
+                "progress_percent": progress["progress_percent"],
                 "achievements": achievements_list
             }
+
         finally:
             conn.close()
 
@@ -167,7 +170,7 @@ class Api:
                     "title": t["title"],
                     "block_name": block["name"],
                     "rarity": block["rarity"],
-                    # текст карточки - награда за тему, до прохождения его не отдаём
+                    # текст карточки - награда за тему
                     "card_summary": t["card_summary"] if collected else None,
                     "image_path": t["image_path"],
                     "collected": collected,
