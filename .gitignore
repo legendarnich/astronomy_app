@@ -5,5 +5,4 @@ __pycache__/
 *.db
 dist/
 build/
-*.spec
 .idea/
