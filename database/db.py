@@ -80,15 +80,5 @@ def seed_db(conn):
         )
 
 
-if __name__ == "__main__":
-    conn = get_connection()
-    init_db(conn)
-    seed_db(conn)
-    print(conn.execute("SELECT COUNT(*) FROM blocks").fetchone()[0])
-    print(conn.execute("SELECT COUNT(*) FROM topics").fetchone()[0])
-    print(conn.execute("SELECT COUNT(*) FROM achievements").fetchone()[0])
-    print(conn.execute("SELECT COUNT(*) FROM questions").fetchone()[0])
-    seed_db(conn)
-    print(conn.execute("SELECT COUNT(*) FROM blocks").fetchone()[0])
-    conn.close()
+
 

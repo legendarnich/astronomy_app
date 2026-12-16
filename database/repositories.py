@@ -163,11 +163,3 @@ def add_user_achievement(conn, user_id, achievement_id):
 
 
 
-if __name__ == '__main__':
-    conn= get_connection(":memory:") # Установление соединения с БД в оперативной памяти
-    init_db(conn) # Создание временных таблиц в оперативной памяти
-    create_user(conn, login="admin", password_hash="text")
-    print(dict(get_user_by_login(conn, login="admin")))
-    print(get_user_by_login(conn, login="ne_admin"))
-    create_user(conn, login="admin", password_hash="fail")
-    conn.close() # Закрытие соединения
