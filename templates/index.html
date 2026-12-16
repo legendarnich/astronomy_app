@@ -1248,7 +1248,7 @@
             <div class="info-section-title">Расчёт уровня и опыта (XP)</div>
             <ul style="padding-left: 18px; margin-bottom: 12px; color: #c8d6f5;">
                 <li>Опыт начисляется за первое успешное прохождение тем в зависимости от сложности раздела (от 100 до 200 XP).</li>
-                <li>В системе <strong>10 уровней</strong>; шаг уровня постепенно возрастает в диапазоне <strong>50-250 XP</strong> (суммарный максимум в 2250 XP соответствует 10 уровням).</li>
+                <li>В системе <strong>10 уровней</strong>; шаг уровня постепенно возрастает в диапазоне <strong>50-450 XP</strong> (суммарный максимум в 2250 XP соответствует 10 уровням).</li>
             </ul>
 
             <div class="info-section-title">Примечание о достижениях</div>
@@ -1388,6 +1388,7 @@
                     Осталось получить: 100 XP
                 </div>
             </div>
+        </div>
 
         <!-- БЛОК ДОСТИЖЕНИЙ -->
         <div class="achievements-section">
@@ -1648,7 +1649,7 @@
 
             const remainingEl = document.getElementById('profile-xp-remaining');
             remainingEl.innerText = resp.xp_to_next_level > 0
-                ? `Осталось набрать: ${resp.xp_to_next_level} XP`
+                ? `Осталось получить: ${resp.xp_to_next_level} XP`
                 : 'Достигнут максимальный уровень';
 
             // Отрисовка достижений
