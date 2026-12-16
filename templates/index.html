@@ -1123,6 +1123,36 @@
             overflow-y: auto;
         }
 
+        /* --- БЛОК ПОЛУЧЕННЫХ ДОСТИЖЕНИЙ ПОСЛЕ ТЕСТА --- */
+        .test-achievements-box {
+            margin: 16px auto 18px;
+            max-width: 440px;
+            text-align: left;
+        }
+
+        .test-achievements-heading {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .test-achievement-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(25, 40, 85, 0.85);
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.18);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            animation: cardPopIn 0.25s ease-out;
+        }
+
     </style>
 </head>
 <body>
@@ -1218,7 +1248,7 @@
             <div class="info-section-title">Расчёт уровня и опыта (XP)</div>
             <ul style="padding-left: 18px; margin-bottom: 12px; color: #c8d6f5;">
                 <li>Опыт начисляется за первое успешное прохождение тем в зависимости от сложности раздела (от 100 до 200 XP).</li>
-                <li>В системе <strong>10 уровней</strong>; шаг уровня постепенно возрастает в диапазоне <strong>100-250 XP</strong> (максимум — 2250 XP).</li>
+                <li>В системе <strong>10 уровней</strong>; шаг уровня постепенно возрастает в диапазоне <strong>50-250 XP</strong> (суммарный максимум в 2250 XP соответствует 10 уровням).</li>
             </ul>
 
             <div class="info-section-title">Примечание о достижениях</div>
@@ -1354,8 +1384,10 @@
                 <div class="xp-bar-bg">
                     <div id="profile-xp-fill" class="xp-bar-fill"></div>
                 </div>
+                <div id="profile-xp-remaining" style="font-size: 12px; color: #9eb2e0; margin-top: 6px; text-align: right;">
+                    Осталось получить: 100 XP
+                </div>
             </div>
-        </div>
 
         <!-- БЛОК ДОСТИЖЕНИЙ -->
         <div class="achievements-section">
@@ -1609,12 +1641,15 @@
                 return;
             }
 
-            const percent = Math.min(100, Math.round((resp.current_xp / resp.max_xp) * 100));
-
             document.getElementById('profile-login').innerText = resp.login;
             document.getElementById('profile-level').innerText = `Уровень ${resp.level}`;
             document.getElementById('profile-xp-text').innerText = `${resp.current_xp} / ${resp.max_xp}`;
-            document.getElementById('profile-xp-fill').style.width = `${percent}%`;
+            document.getElementById('profile-xp-fill').style.width = `${resp.progress_percent}%`;
+
+            const remainingEl = document.getElementById('profile-xp-remaining');
+            remainingEl.innerText = resp.xp_to_next_level > 0
+                ? `Осталось набрать: ${resp.xp_to_next_level} XP`
+                : 'Достигнут максимальный уровень';
 
             // Отрисовка достижений
             const listEl = document.getElementById('achievements-list');
@@ -1802,7 +1837,10 @@
                 testBtn.disabled = !topic.unlocked;
                 testBtn.title = topic.unlocked ? 'Пройти тест' : topic.unlock_hint;
                 testBtn.innerText = topic.completed ? 'Пройти тест заново' : 'Пройти тест (5 вопр.)';
-                testBtn.onclick = () => openTestScreen(topic.id, topic.title);
+                testBtn.onclick = () => {
+                    previousScreenBeforeTheory = 'block-topics-screen';
+                    openTestScreen(topic.id, topic.title);
+                };
                 grid.appendChild(testBtn);
             });
 
@@ -1944,6 +1982,39 @@
             const passed = resp.is_passed ?? resp.passed;
             const correct = resp.correct_count ?? 0;
             const total = resp.total_count ?? currentTestQuestions.length;
+            const newAchievements = resp.new_achievements || [];
+
+            let achievementsHtml = '';
+            if (newAchievements.length > 0) {
+                const cardsHtml = newAchievements.map(ach => `
+                    <div class="test-achievement-card">
+                        <img class="achievement-icon" src="${ach.icon_path}" alt="${ach.title}"
+                             onerror="this.style.display='none'">
+                        <div class="achievement-info">
+                            <div class="achievement-name">🏆 ${ach.title}</div>
+                            <div class="achievement-desc">${ach.description}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                achievementsHtml = `
+                    <div class="test-achievements-box">
+                        <div class="test-achievements-heading">
+                            ${newAchievements.length === 1 ? 'Получено новое достижение!' : 'Получены новые достижения!'}
+                        </div>
+                        ${cardsHtml}
+                    </div>
+                `;
+            }
+
+            const safeTitle = currentTopicTitle.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const buttonsHtml = passed
+                ? `<button class="ctrl-btn" onclick="returnFromTest()">Назад</button>`
+                : `
+                    <button class="ctrl-btn" onclick="openTestScreen(${currentTopicId}, '${safeTitle}')">Пройти тест заново</button>
+                    <button class="ctrl-btn" onclick="goToTheoryFromFailedTest()">Перейти к теме</button>
+                    <button class="ctrl-btn" onclick="returnFromTest()">Назад</button>
+                `;
 
             resBox.innerHTML = `
                 <div class="test-result-box">
@@ -1953,9 +2024,9 @@
                     <p style="font-size: 15px; margin-bottom: 16px;">
                         Правильных ответов: <strong>${correct} из ${total}</strong>
                     </p>
-                    <div style="display: flex; gap: 12px; justify-content: center;">
-                        ${!passed ? `<button class="ctrl-btn" onclick="openTestScreen(${currentTopicId}, '${currentTopicTitle.replace(/'/g, "\\'")}')">Попробовать снова</button>` : ''}
-                        <button class="ctrl-btn" onclick="returnFromTest()">Вернуться к темам</button>
+                    ${achievementsHtml}
+                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                        ${buttonsHtml}
                     </div>
                 </div>
             `;
@@ -1969,6 +2040,13 @@
             } else {
                 switchScreen('tree-screen');
             }
+        }
+
+        function goToTheoryFromFailedTest() {
+            if (!currentTopicId) return;
+            // Сохраняем точку возврата (меню блока или 2D-модель), чтобы кнопка «Назад» в теории сработала корректно
+            const origin = previousScreenBeforeTheory || (currentBlockName ? 'block-topics-screen' : 'tree-screen');
+            openTheoryScreen(currentTopicId, currentTopicTitle, origin);
         }
 
         async function openSolarSystem() {
