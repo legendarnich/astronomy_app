@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import sqlite3
 
-from database.db import get_connection, init_db
+
 from database.repositories import create_user, get_user_by_login
 
 ITERS = 600_000
